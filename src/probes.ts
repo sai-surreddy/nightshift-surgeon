@@ -218,7 +218,10 @@ export async function fetchSonarCloudGateSummary(params: {
   if (!params.projectKey) {
     return null;
   }
-  const host = (params.hostUrl ?? "https://sonarcloud.io").replace(/\/+$/, "");
+  let host = params.hostUrl ?? "https://sonarcloud.io";
+  while (host.endsWith("/")) {
+    host = host.slice(0, -1);
+  }
   const headers: Record<string, string> = {};
   if (params.token) {
     headers.Authorization = `Basic ${Buffer.from(`${params.token}:`).toString("base64")}`;
