@@ -68,30 +68,45 @@ async function openDraftPullRequest(
   ].join("\n");
 
   if (config.githubToken && config.githubOwner && config.githubRepo) {
-    await execFileAsync("git", ["push", "-u", "origin", task.branchName], { cwd: worktreePath });
-    const res = await fetch(
-      `https://api.github.com/repos/${config.githubOwner}/${config.githubRepo}/pulls`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${config.githubToken}`,
-          Accept: "application/vnd.github+json",
-          "Content-Type": "application/json",
-          "User-Agent": "nightshift-surgeon"
-        },
-        body: JSON.stringify({
-          title: prTitle,
-          head: task.branchName,
-          base: "main",
-          body: prBody,
-          draft: true
-        })
-      }
+    const basicAuth = Buffer.from(`x-access-token:${config.githubToken}`).toString("base64");
+    await execFileAsync(
+      "git",
+      ["-c", `http.https://github.com/.extraheader=AUTHORIZATION: basic ${basicAuth}`, "push", "-u", "origin", task.branchName],
+      { cwd: worktreePath }
     );
+    const prEndpoint = `https://api.github.com/repos/${config.githubOwner}/${config.githubRepo}/pulls`;
+    const ghHeaders = {
+      Authorization: `Bearer ${config.githubToken}`,
+      Accept: "application/vnd.github+json",
+      "Content-Type": "application/json",
+      "User-Agent": "nightshift-surgeon"
+    };
+    const res = await fetch(prEndpoint, {
+      method: "POST",
+      headers: ghHeaders,
+      body: JSON.stringify({
+        title: prTitle,
+        head: task.branchName,
+        base: "main",
+        body: prBody,
+        draft: true
+      })
+    });
     if (res.ok) {
       const json = (await res.json()) as { html_url?: string };
       if (json.html_url) {
         return json.html_url;
+      }
+    } else if (res.status === 422) {
+      const listRes = await fetch(
+        `${prEndpoint}?head=${encodeURIComponent(`${config.githubOwner}:${task.branchName}`)}&state=open`,
+        { headers: ghHeaders }
+      );
+      if (listRes.ok) {
+        const list = (await listRes.json()) as Array<{ html_url?: string }>;
+        if (list[0]?.html_url) {
+          return list[0].html_url;
+        }
       }
     }
   }
