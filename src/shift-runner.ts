@@ -266,6 +266,17 @@ async function main(): Promise<void> {
       return;
     }
 
+    if (args.command === "report") {
+      const latestShift = store.getLatestShift();
+      if (!latestShift) {
+        console.log("No shift runs recorded yet.");
+        return;
+      }
+      const society = createNightShiftSociety({ config, logger, store, shiftId: latestShift.id });
+      await writeReports({ config, store, society, shiftId: latestShift.id, logger });
+      return;
+    }
+
     const generatedShiftId = `shift-${new Date().toISOString().replaceAll(/[:.]/g, "-")}`;
     const { shift, resumed } = store.startOrResumeShift(generatedShiftId);
     const society = createNightShiftSociety({ config, logger, store, shiftId: shift.id });
@@ -275,11 +286,6 @@ async function main(): Promise<void> {
         shiftId: shift.id,
         crashRecoveries: shift.crashRecoveries
       });
-    }
-
-    if (args.command === "report") {
-      await writeReports({ config, store, society, shiftId: shift.id, logger });
-      return;
     }
 
     const hours = args.hours ?? config.shiftHours;

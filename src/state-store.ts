@@ -194,9 +194,17 @@ export class ShiftStateStore {
     const row = this.db.prepare("SELECT * FROM shifts WHERE id = ?").get(shiftId) as
       | Record<string, unknown>
       | undefined;
-    if (!row) {
-      return null;
-    }
+    return row ? this.mapShift(row) : null;
+  }
+
+  getLatestShift(): ShiftRecord | null {
+    const row = this.db.prepare("SELECT * FROM shifts ORDER BY started_at DESC LIMIT 1").get() as
+      | Record<string, unknown>
+      | undefined;
+    return row ? this.mapShift(row) : null;
+  }
+
+  private mapShift(row: Record<string, unknown>): ShiftRecord {
     return {
       id: String(row.id),
       startedAt: String(row.started_at),

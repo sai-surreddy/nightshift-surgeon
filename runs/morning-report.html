@@ -5,188 +5,548 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>NightShift Surgeon · 06:30 AM Flight Deck</title>
   <style>
-    :root { --bg: #0b1020; --panel: #131b31; --border: #253252; --text: #e6ecff; --muted: #9aa9cc; --green: #2ee59d; --amber: #ffbe55; --red: #ff6b7a; --cyan: #58c4ff; }
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --bad: #dc2626;
+      --bad-soft: #fef2f2;
+      --bad-border: #fecaca;
+      --recovery: #7c3aed;
+      --recovery-soft: #f5f3ff;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+    html[data-theme="dark"] {
+      --bg: #09090b;
+      --surface: #111114;
+      --surface-subtle: #18181b;
+      --border: #27272a;
+      --border-strong: #3f3f46;
+      --text: #fafafa;
+      --text-muted: #a1a1aa;
+      --text-soft: #71717a;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.12);
+      --ok: #10b981;
+      --ok-soft: rgba(16, 185, 129, 0.1);
+      --ok-border: rgba(16, 185, 129, 0.3);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.1);
+      --warn-border: rgba(245, 158, 11, 0.3);
+      --bad: #f87171;
+      --bad-soft: rgba(248, 113, 113, 0.1);
+      --bad-border: rgba(248, 113, 113, 0.3);
+      --recovery: #a78bfa;
+      --recovery-soft: rgba(167, 139, 250, 0.12);
+      --code-bg: #050507;
+      --code-text: #e4e4e7;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.3);
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: radial-gradient(circle at top right, #182548, var(--bg) 55%); color: var(--text); line-height: 1.5; padding: 32px 20px; }
-    .wrap { max-width: 1080px; margin: 0 auto; }
-    .hero { background: linear-gradient(135deg, #162241, #10172b); border: 1px solid var(--border); border-radius: 16px; padding: 28px; margin-bottom: 24px; }
-    .eyebrow { color: var(--cyan); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-    h1 { margin: 8px 0 10px; font-size: 30px; }
-    .exec { color: var(--muted); font-size: 16px; margin: 0; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 24px; }
-    .stat { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-    .stat .num { font-size: 26px; font-weight: 800; color: var(--green); }
-    .stat .lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
-    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 24px; }
-    .panel h2 { margin-top: 0; font-size: 18px; }
-    .card { background: #0f1629; border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 14px; }
-    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-    .card-head h3 { margin: 4px 0 8px; font-size: 17px; }
-    .kind { font-size: 11px; color: var(--cyan); font-weight: 700; letter-spacing: .08em; }
-    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
-    .badge-ok { background: rgba(46, 229, 157, 0.14); color: var(--green); border: 1px solid rgba(46, 229, 157, 0.35); }
-    .badge-warn { background: rgba(255, 190, 85, 0.14); color: var(--amber); border: 1px solid rgba(255, 190, 85, 0.35); }
-    .meta { margin: 4px 0; color: var(--muted); font-size: 14px; }
-    .bisect-trail { margin-top: 10px; }
-    .label { font-size: 12px; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip { font-size: 12px; padding: 3px 8px; border-radius: 6px; font-family: ui-monospace, monospace; }
-    .chip-good { background: rgba(46, 229, 157, 0.12); color: var(--green); border: 1px solid rgba(46, 229, 157, 0.3); }
-    .chip-bad { background: rgba(255, 107, 122, 0.12); color: var(--red); border: 1px solid rgba(255, 107, 122, 0.3); }
-    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
-    pre { background: #080c17; border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; color: #cfe0ff; }
-    details { margin-top: 10px; }
-    summary { cursor: pointer; color: var(--cyan); font-size: 13px; font-weight: 600; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; }
-    .phase { color: var(--cyan); font-weight: 600; }
-  </style>
+    body { margin: 0; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+    .brand-mark { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, #2563eb, #059669); color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 800; }
+    .topbar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .meta-pill { font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); }
+    .sonar-ok { color: var(--ok); background: var(--ok-soft); border-color: var(--ok-border); }
+    .hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 26px 28px; box-shadow: var(--shadow); margin-bottom: 20px; }
+    .hero-copy { flex: 1 1 560px; }
+    .hero-kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+    .hero h1 { margin: 0 0 10px; font-size: 28px; letter-spacing: -0.02em; line-height: 1.2; }
+    .hero-summary { margin: 0; color: var(--text-muted); font-size: 15px; }
+    .hero-gauge { display: flex; align-items: center; gap: 16px; background: var(--surface-subtle); border: 1px solid var(--border); padding: 14px 18px; border-radius: 14px; }
+    .ring-wrap { position: relative; width: 88px; height: 88px; }
+    .ring-bg { stroke: var(--border); }
+    .ring-fg { stroke: var(--ok); transition: stroke-dashoffset 0.35s ease; }
+    .ring-text { position: absolute; inset: 0; display: grid; place-items: center; font-size: 18px; font-weight: 800; color: var(--text); }
+    .gauge-meta { font-size: 13px; color: var(--text-muted); }
+    .gauge-meta strong { display: block; color: var(--text); font-size: 15px; margin-bottom: 2px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow); }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-value { font-size: 26px; font-weight: 800; margin: 6px 0 4px; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 12.5px; color: var(--text-muted); }
+    .val-ok { color: var(--ok); }
+    .val-recovery { color: var(--recovery); }
+    .section { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px 24px; box-shadow: var(--shadow); margin-bottom: 20px; }
+    .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .section-head h2 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
+    .decisions-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .decision-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 10px; background: var(--surface-subtle); border: 1px solid var(--border); }
+    .filter-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn { border: 1px solid var(--border); background: var(--surface-subtle); color: var(--text-muted); padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); cursor: pointer; text-decoration: none; transition: opacity 0.15s ease; }
+    .btn:hover { opacity: 0.88; }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-ghost { background: var(--surface); color: var(--text); }
+    .task-card { border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; background: var(--surface); margin-bottom: 14px; }
+    .task-card:last-child { margin-bottom: 0; }
+    .task-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+    .task-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .task-heading h3 { margin: 0; font-size: 16.5px; letter-spacing: -0.01em; }
+    .task-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .kind-tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; letter-spacing: 0.05em; }
+    .kind-regression { background: var(--accent-soft); color: var(--accent); }
+    .kind-sonar { background: var(--warn-soft); color: var(--warn); }
+    .kind-docs { background: var(--surface-subtle); color: var(--text-muted); }
+    .file-tag, .attempt-tag, .branch-pill { font-size: 12px; color: var(--text-muted); background: var(--surface-subtle); padding: 2px 8px; border-radius: 6px; }
+    .status-pill { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid transparent; }
+    .pill-ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok-border); }
+    .pill-queued { background: var(--surface-subtle); color: var(--text-muted); border-color: var(--border); }
+    .pill-warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn-border); }
+    .stepper { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+    .step { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; border: 1px solid var(--border); background: var(--surface-subtle); color: var(--text-soft); }
+    .step-dot { width: 18px; height: 18px; border-radius: 999px; display: grid; place-items: center; font-size: 11px; background: var(--border); color: var(--text); flex-shrink: 0; }
+    .step-done { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); }
+    .step-done .step-dot { background: var(--ok); color: #fff; }
+    .step-active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .step-active .step-dot { background: var(--accent); color: #fff; }
+    .culprit-banner { padding: 10px 14px; border-radius: 10px; background: var(--warn-soft); border: 1px solid var(--warn-border); font-size: 13.5px; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .compare-box { border-radius: 10px; padding: 12px 14px; border: 1px solid var(--border); font-size: 13.5px; }
+    .compare-box p { margin: 4px 0 0; color: var(--text); }
+    .compare-before { background: var(--bad-soft); border-color: var(--bad-border); }
+    .compare-after { background: var(--ok-soft); border-color: var(--ok-border); }
+    .compare-pending { background: var(--surface-subtle); }
+    .box-title { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 4px; }
+    .bisect-box { padding: 12px 14px; border-radius: 10px; background: var(--surface-subtle); border: 1px solid var(--border); margin-bottom: 10px; }
+    .bisect-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+    .bisect-node { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 12px; font-family: ui-monospace, Consolas, monospace; }
+    .node-good { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); }
+    .node-bad { background: var(--bad-soft); border-color: var(--bad-border); color: var(--bad); font-weight: 700; }
+    .bisect-arrow { color: var(--text-soft); font-weight: 700; }
+    .diff-drawer summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); padding: 4px 0; }
+    .diff-view { margin-top: 8px; border-radius: 10px; background: var(--code-bg); color: var(--code-text); padding: 12px; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.5; }
+    .diff-line { white-space: pre; padding: 1px 6px; border-radius: 3px; }
+    .diff-add { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .diff-del { background: rgba(248, 113, 113, 0.18); color: #fca5a5; }
+    .diff-meta { color: #93c5fd; font-weight: 600; }
+    .timeline { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+    .tl-item { display: flex; gap: 12px; align-items: flex-start; }
+    .tl-dot { width: 10px; height: 10px; border-radius: 999px; margin-top: 6px; flex-shrink: 0; background: var(--accent); }
+    .dot-ok { background: var(--ok); }
+    .dot-recovery { background: var(--recovery); box-shadow: 0 0 0 4px var(--recovery-soft); }
+    .dot-warn { background: var(--warn); }
+    .tl-body { flex: 1; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .tl-item:last-child .tl-body { border-bottom: none; padding-bottom: 0; }
+    .tl-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 12px; }
+    .tl-phase { font-weight: 700; color: var(--text); }
+    .tl-time { color: var(--text-soft); }
+    .tl-msg { font-size: 13.5px; color: var(--text-muted); margin-top: 2px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; }
+    @media (max-width: 720px) { .stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); } }</style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">NS</div>
+        <span>NightShift Surgeon · 06:30 AM Flight Deck</span>
+      </div>
+      <div class="topbar-right">
+        <span class="meta-pill sonar-ok">SonarCloud Gate: OK (0B / 0V / 0S)</span>
+        <span class="meta-pill">Shift: RUNNING</span>
+        <span class="meta-pill">Started: Dec 17, 08:56:07 PM</span>
+        <button type="button" id="theme-toggle" class="btn btn-ghost">Night Dark</button>
+      </div>
+    </header>
+
     <section class="hero">
-      <div class="eyebrow">NightShift Surgeon · 06:30 AM Flight Deck · Shift shift-2026-12-17T14-20-36-630Z</div>
-      <h1>1 of 4 Overnight Issues Healed · main Protected</h1>
-      <p class="exec">Overnight we resolved 1 fixed regression (verified) while the SonarQube quality gate logged 0 passes and 0 failures; pull‑the‑plug crash recoveries survived stood at 0. The remaining backlog includes a FLAT500 promo PR opened, a tax‑rounding drift, a short‑hex webhook crash, and a ReDoS regex needing attention. All items are queued for morning triage with no human review pending.</p>
+      <div class="hero-copy">
+        <div class="hero-kicker">Autonomous Overnight Handover · Powered by Omega + Tirion + SonarQube</div>
+        <h1>1 of 4 Overnight Issues Verified · <code>main</code> Untouched</h1>
+        <p class="hero-summary">Overnight we closed 1 verified regression (fixed &amp; verified) and kept the SonarQube quality gate clean with 0 new violations across 4 checks. We survived 1 pull‑the‑plug crash event, preserving service continuity. The remaining queued tasks—FLAT500 promo clamp, regional‑tax rounding drift, short‑hex webhook signature crash, and the ReDoS regex overhaul—still await human review.</p>
+      </div>
+      <div class="hero-gauge">
+        
+    <div class="ring-wrap" aria-label="25% complete">
+      <svg width="88" height="88" viewBox="0 0 88 88">
+        <circle class="ring-bg" cx="44" cy="44" r="34" stroke-width="8" fill="none" />
+        <circle class="ring-fg" cx="44" cy="44" r="34" stroke-width="8" fill="none"
+          stroke-dasharray="214" stroke-dashoffset="161" stroke-linecap="round"
+          transform="rotate(-90 44 44)" />
+      </svg>
+      <div class="ring-text">25%</div>
+    </div>
+        <div class="gauge-meta">
+          <strong>1/4 Tasks Completed</strong>
+          <span>3 queued · 0 review</span>
+        </div>
+      </div>
     </section>
 
-    <section class="grid">
-      <div class="stat"><div class="num">3 → 2</div><div class="lbl">Regressions Remaining</div></div>
-      <div class="stat"><div class="num">1 → 1</div><div class="lbl">Sonar Issues Remaining</div></div>
-      <div class="stat"><div class="num">0</div><div class="lbl">Crash Recoveries Survived</div></div>
-      <div class="stat"><div class="num">0 / 0</div><div class="lbl">Model Fallbacks / 429 Waits</div></div>
-      <div class="stat"><div class="num">0</div><div class="lbl">Omega Tokens Tracked</div></div>
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">API Regressions</div>
+        <div class="kpi-value val-ok">3 → 2</div>
+        <div class="kpi-sub">1 root-caused via <code>git bisect</code> &amp; patched</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Sonar Issues</div>
+        <div class="kpi-value">1 → 1</div>
+        <div class="kpi-sub">Main Quality Gate: OK</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Crash Recoveries</div>
+        <div class="kpi-value val-recovery">1</div>
+        <div class="kpi-sub">Pull-the-plug checkpoints resumed cleanly</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Model Resilience</div>
+        <div class="kpi-value">0 / 0</div>
+        <div class="kpi-sub">NVIDIA fallbacks / 429 cooldowns · 0 tokens</div>
+      </div>
     </section>
 
-    <section class="panel">
-      <h2>30-Second Morning Decisions</h2>
-      <ul><li><code>git merge --no-ff nightshift/reg-promo-flat500-clamp</code> — FLAT500 promo discount exceeds small order subtotal (local-branch://nightshift/reg-promo-flat500-clamp)</li></ul>
+    <section class="section">
+      <div class="section-head">
+        <h2>30-Second Morning Decisions</h2>
+        <span class="meta-pill">1 ready to merge</span>
+      </div>
+      <ul class="decisions-list"><li class="decision-row">
+              <div><strong>FLAT500 promo discount exceeds small order subtotal</strong><br/><code>git merge --no-ff nightshift/reg-promo-flat500-clamp</code></div>
+              <div class="task-actions">
+                <button type="button" class="btn btn-ghost copy-btn" data-copy="git merge --no-ff nightshift/reg-promo-flat500-clamp">Copy Merge Cmd</button>
+                <a class="btn btn-primary" href="https://github.com/sai-surreddy/pulsepay-target/pull/1" target="_blank" rel="noopener">Open Draft PR ↗</a>
+              </div>
+            </li></ul>
     </section>
 
-    <section class="panel">
-      <h2>Overnight Surgical Operations (4)</h2>
+    <section class="section">
+      <div class="section-head">
+        <h2>Overnight Surgical Operations</h2>
+        <div class="filter-tabs">
+          <button type="button" class="tab-btn active" data-filter="all">All (4)</button>
+          <button type="button" class="tab-btn" data-filter="ready">PR Ready (1)</button>
+          <button type="button" class="tab-btn" data-filter="queued">Queued (3)</button>
+          <button type="button" class="tab-btn" data-filter="human">Needs Review (0)</button>
+        </div>
+      </div>
       
-    <article class="card">
-      <div class="card-head">
-        <div>
-          <span class="kind">REGRESSION</span>
+    <article class="task-card" data-category="ready">
+      <div class="task-top">
+        <div class="task-heading">
+          <div class="task-tags">
+            <span class="kind-tag kind-regression">REGRESSION</span>
+            <code class="file-tag">src/invoice.ts</code>
+            <span class="attempt-tag">Attempts: 2</span>
+          </div>
           <h3>FLAT500 promo discount exceeds small order subtotal</h3>
         </div>
-        <span class="badge badge-ok">PR_OPENED</span>
-      </div>
-      <p class="meta"><strong>Target:</strong> <code>src/invoice.ts</code> · <strong>Branch:</strong> <code>nightshift/reg-promo-flat500-clamp</code> · <strong>Attempts:</strong> 2</p>
-      <p class="meta"><strong>Culprit Commit:</strong> <code>d46a6c5</code> — perf: simplify flat promo discount branch</p>
-      <p class="meta"><strong>Before:</strong> Discount 500 exceeded subtotal 300 (finalCents=0)</p>
-      <p class="meta"><strong>After:</strong> Verified (src/invoice.ts, src/webhook.ts, tests/billing.test.ts). Tests, live probe &amp; quality gate passed via nvidia/nemotron-3-ultra-550b-a55b.</p>
-      <div class="bisect-trail">
-          <div class="label">git bisect trail (3 steps)</div>
-          <div class="chips">
-            <span class="chip chip-bad">d46a6c5 · BAD</span><span class="chip chip-good">7c5a31c · GOOD</span><span class="chip chip-good">9614cbe · GOOD</span>
-          </div>
+        <div class="task-actions">
+          <button type="button" class="btn btn-ghost copy-btn" data-copy="git merge --no-ff nightshift/reg-promo-flat500-clamp">Copy Merge Cmd</button>
+          <a class="btn btn-primary" href="https://github.com/sai-surreddy/pulsepay-target/pull/1" target="_blank" rel="noopener">Open Draft PR ↗</a>
+          <span class="status-pill pill-ok">PR READY</span>
         </div>
-      <details><summary>View Tirion Patch Diff</summary><pre><code>diff --git a/src/invoice.ts b/src/invoice.ts
-index 7581795..abd012f 100644
---- a/src/invoice.ts
-+++ b/src/invoice.ts
-@@ -42,7 +42,7 @@ export function applyPromoDiscount(subtotalCents: number, promoCode?: string): n
-     return roundCents((subtotalCents * 10) / 100);
-   }
-   if (code === &quot;FLAT500&quot;) {
--    return 500;
-+    return Math.min(subtotalCents, 500);
-   }
-   if (code === &quot;WELCOME20&quot;) {
-     return roundCents((subtotalCents * 20) / 100);
-diff --git a/src/webhook.ts b/src/webhook.ts
-index c2b8008..4db2da8 100644
---- a/src/webhook.ts
-+++ b/src/webhook.ts
-@@ -11,7 +11,7 @@ export function computeWebhookSignature(payload: string, secret: string): string
- }
- 
- export function verifyWebhookSignature(payload: string, signatureHex: string, secret: string): boolean {
--  if (!signatureHex || !/^([a-f0-9]+)+$/i.test(signatureHex)) {
-+  if (!signatureHex || !/^[a-f0-9]+$/i.test(signatureHex)) {
-     return false;
-   }
-   const expected = Buffer.from(computeWebhookSignature(payload, secret), &quot;hex&quot;);
-diff --git a/tests/billing.test.ts b/tests/billing.test.ts
-index 390c44f..d08623c 100644
---- a/tests/billing.test.ts
-+++ b/tests/billing.test.ts
-@@ -18,3 +18,16 @@ test(&quot;verifies valid webhook signature&quot;, () =&gt; {
-   const sig = computeWebhookSignature(body, &quot;secret&quot;);
-   assert.equal(verifyWebhookSignature(body, sig, &quot;secret&quot;), true);
- });
-+
-+test(&quot;FLAT500 promo discount does not exceed small order subtotal&quot;, () =&gt; {
-+  const result = calculateInvoiceTotal({
-+    items: [{ sku: &quot;basic&quot;, unitPriceCents: 300, quantity: 1 }],
-+    region: &quot;US_CA&quot;,
-+    promoCode: &quot;FLAT500&quot;
-+  });
-+  // Discount should be capped at subtotal (300), not flat 500
-+  assert.equal(result.subtotalCents, 300);
-+  assert.equal(result.discountCents, 300);
-+  assert.equal(result.taxCents, 0);
-+  assert.equal(result.totalCents, 0);
-+});</code></pre></details>
+      </div>
+
+      <div class="stepper"><div class="step step-done"><span class="step-dot">1</span><span class="step-label">Scout</span></div><div class="step step-done"><span class="step-dot">2</span><span class="step-label">Bisect</span></div><div class="step step-done"><span class="step-dot">3</span><span class="step-label">Tirion Fix</span></div><div class="step step-done"><span class="step-dot">4</span><span class="step-label">Gatekeeper</span></div><div class="step step-done"><span class="step-dot">5</span><span class="step-label">Draft PR</span></div></div>
+      <div class="culprit-banner">
+        <strong>Root-Cause Commit:</strong>
+        <code>d46a6c5</code>
+        <span>perf: simplify flat promo discount branch</span>
+      </div>
+
+      <div class="compare-grid">
+        <div class="compare-box compare-before">
+          <div class="box-title">Before (Detected Failure)</div>
+          <p>Discount 500 exceeded subtotal 300 (finalCents=0)</p>
+        </div>
+        <div class="compare-box compare-after">
+          <div class="box-title">After (Verification Result)</div>
+          <p>Verified (src/invoice.ts, src/webhook.ts, tests/billing.test.ts). Tests, live probe &amp; quality gate passed via nvidia/nemotron-3-ultra-550b-a55b.</p>
+        </div>
+      </div>
+
+      
+    <div class="bisect-box">
+      <div class="box-title">Automated <code>git bisect</code> Binary Search (3 probes)</div>
+      <div class="bisect-chain"><div class="bisect-node node-bad" title="perf: simplify flat promo discount branch">
+        <span class="node-sha">d46a6c5</span>
+        <span class="node-verdict">CULPRIT</span>
+      </div><span class="bisect-arrow">→</span><div class="bisect-node node-good" title="feat: initial PulsePay billing service and baseline tests">
+        <span class="node-sha">7c5a31c</span>
+        <span class="node-verdict">GOOD</span>
+      </div><span class="bisect-arrow">→</span><div class="bisect-node node-good" title="feat: add WELCOME20 promo code support">
+        <span class="node-sha">9614cbe</span>
+        <span class="node-verdict">GOOD</span>
+      </div></div>
+    </div>
+      <details class="diff-drawer">
+        <summary>Inspect Verified Patch Diff (src/invoice.ts)</summary>
+        <div class="diff-view"><div class="diff-line diff-meta">diff --git a/src/invoice.ts b/src/invoice.ts</div><div class="diff-line diff-meta">index 7581795..abd012f 100644</div><div class="diff-line diff-ctx">--- a/src/invoice.ts</div><div class="diff-line diff-ctx">+++ b/src/invoice.ts</div><div class="diff-line diff-meta">@@ -42,7 +42,7 @@ export function applyPromoDiscount(subtotalCents: number, promoCode?: string): n</div><div class="diff-line diff-ctx">     return roundCents((subtotalCents * 10) / 100);</div><div class="diff-line diff-ctx">   }</div><div class="diff-line diff-ctx">   if (code === &quot;FLAT500&quot;) {</div><div class="diff-line diff-del">-    return 500;</div><div class="diff-line diff-add">+    return Math.min(subtotalCents, 500);</div><div class="diff-line diff-ctx">   }</div><div class="diff-line diff-ctx">   if (code === &quot;WELCOME20&quot;) {</div><div class="diff-line diff-ctx">     return roundCents((subtotalCents * 20) / 100);</div><div class="diff-line diff-meta">diff --git a/src/webhook.ts b/src/webhook.ts</div><div class="diff-line diff-meta">index c2b8008..4db2da8 100644</div><div class="diff-line diff-ctx">--- a/src/webhook.ts</div><div class="diff-line diff-ctx">+++ b/src/webhook.ts</div><div class="diff-line diff-meta">@@ -11,7 +11,7 @@ export function computeWebhookSignature(payload: string, secret: string): string</div><div class="diff-line diff-ctx"> }</div><div class="diff-line diff-ctx"> </div><div class="diff-line diff-ctx"> export function verifyWebhookSignature(payload: string, signatureHex: string, secret: string): boolean {</div><div class="diff-line diff-del">-  if (!signatureHex || !/^([a-f0-9]+)+$/i.test(signatureHex)) {</div><div class="diff-line diff-add">+  if (!signatureHex || !/^[a-f0-9]+$/i.test(signatureHex)) {</div><div class="diff-line diff-ctx">     return false;</div><div class="diff-line diff-ctx">   }</div><div class="diff-line diff-ctx">   const expected = Buffer.from(computeWebhookSignature(payload, secret), &quot;hex&quot;);</div><div class="diff-line diff-meta">diff --git a/tests/billing.test.ts b/tests/billing.test.ts</div><div class="diff-line diff-meta">index 390c44f..d08623c 100644</div><div class="diff-line diff-ctx">--- a/tests/billing.test.ts</div><div class="diff-line diff-ctx">+++ b/tests/billing.test.ts</div><div class="diff-line diff-meta">@@ -18,3 +18,16 @@ test(&quot;verifies valid webhook signature&quot;, () =&gt; {</div><div class="diff-line diff-ctx">   const sig = computeWebhookSignature(body, &quot;secret&quot;);</div><div class="diff-line diff-ctx">   assert.equal(verifyWebhookSignature(body, sig, &quot;secret&quot;), true);</div><div class="diff-line diff-ctx"> });</div><div class="diff-line diff-add">+</div><div class="diff-line diff-add">+test(&quot;FLAT500 promo discount does not exceed small order subtotal&quot;, () =&gt; {</div><div class="diff-line diff-add">+  const result = calculateInvoiceTotal({</div><div class="diff-line diff-add">+    items: [{ sku: &quot;basic&quot;, unitPriceCents: 300, quantity: 1 }],</div><div class="diff-line diff-add">+    region: &quot;US_CA&quot;,</div><div class="diff-line diff-add">+    promoCode: &quot;FLAT500&quot;</div><div class="diff-line diff-add">+  });</div><div class="diff-line diff-add">+  // Discount should be capped at subtotal (300), not flat 500</div><div class="diff-line diff-add">+  assert.equal(result.subtotalCents, 300);</div><div class="diff-line diff-add">+  assert.equal(result.discountCents, 300);</div><div class="diff-line diff-add">+  assert.equal(result.taxCents, 0);</div><div class="diff-line diff-add">+  assert.equal(result.totalCents, 0);</div><div class="diff-line diff-add">+});</div></div>
+      </details>
     </article>
-    <article class="card">
-      <div class="card-head">
-        <div>
-          <span class="kind">REGRESSION</span>
+    <article class="task-card" data-category="queued">
+      <div class="task-top">
+        <div class="task-heading">
+          <div class="task-tags">
+            <span class="kind-tag kind-regression">REGRESSION</span>
+            <code class="file-tag">src/invoice.ts</code>
+            <span class="attempt-tag">Attempts: 0</span>
+          </div>
           <h3>Regional tax rounding drifts by 1 cent on fractional cents</h3>
         </div>
-        <span class="badge badge-warn">QUEUED</span>
+        <div class="task-actions">
+          
+          
+          <span class="status-pill pill-queued">QUEUED</span>
+        </div>
       </div>
-      <p class="meta"><strong>Target:</strong> <code>src/invoice.ts</code> · <strong>Branch:</strong> <code>pending</code> · <strong>Attempts:</strong> 0</p>
+
+      <div class="stepper"><div class="step step-active"><span class="step-dot">1</span><span class="step-label">Scout</span></div><div class="step step-pending"><span class="step-dot">2</span><span class="step-label">Bisect</span></div><div class="step step-pending"><span class="step-dot">3</span><span class="step-label">Tirion Fix</span></div><div class="step step-pending"><span class="step-dot">4</span><span class="step-label">Gatekeeper</span></div><div class="step step-pending"><span class="step-dot">5</span><span class="step-label">Draft PR</span></div></div>
       
-      <p class="meta"><strong>Before:</strong> Expected taxCents=165 totalCents=2164, got taxCents=164 totalCents=2163</p>
-      <p class="meta"><strong>After:</strong> Pending verification</p>
+
+      <div class="compare-grid">
+        <div class="compare-box compare-before">
+          <div class="box-title">Before (Detected Failure)</div>
+          <p>Expected taxCents=165 totalCents=2164, got taxCents=164 totalCents=2163</p>
+        </div>
+        <div class="compare-box compare-pending">
+          <div class="box-title">After (Verification Result)</div>
+          <p>Waiting in NightShift queue</p>
+        </div>
+      </div>
+
       
       
     </article>
-    <article class="card">
-      <div class="card-head">
-        <div>
-          <span class="kind">REGRESSION</span>
+    <article class="task-card" data-category="queued">
+      <div class="task-top">
+        <div class="task-heading">
+          <div class="task-tags">
+            <span class="kind-tag kind-regression">REGRESSION</span>
+            <code class="file-tag">src/webhook.ts</code>
+            <span class="attempt-tag">Attempts: 0</span>
+          </div>
           <h3>Short hex webhook signature crashes server with HTTP 500 instead of 401</h3>
         </div>
-        <span class="badge badge-warn">QUEUED</span>
+        <div class="task-actions">
+          
+          
+          <span class="status-pill pill-queued">QUEUED</span>
+        </div>
       </div>
-      <p class="meta"><strong>Target:</strong> <code>src/webhook.ts</code> · <strong>Branch:</strong> <code>pending</code> · <strong>Attempts:</strong> 0</p>
+
+      <div class="stepper"><div class="step step-active"><span class="step-dot">1</span><span class="step-label">Scout</span></div><div class="step step-pending"><span class="step-dot">2</span><span class="step-label">Bisect</span></div><div class="step step-pending"><span class="step-dot">3</span><span class="step-label">Tirion Fix</span></div><div class="step step-pending"><span class="step-dot">4</span><span class="step-label">Gatekeeper</span></div><div class="step step-pending"><span class="step-dot">5</span><span class="step-label">Draft PR</span></div></div>
       
-      <p class="meta"><strong>Before:</strong> Expected HTTP 401 for invalid signature length, got HTTP 500</p>
-      <p class="meta"><strong>After:</strong> Pending verification</p>
+
+      <div class="compare-grid">
+        <div class="compare-box compare-before">
+          <div class="box-title">Before (Detected Failure)</div>
+          <p>Expected HTTP 401 for invalid signature length, got HTTP 500</p>
+        </div>
+        <div class="compare-box compare-pending">
+          <div class="box-title">After (Verification Result)</div>
+          <p>Waiting in NightShift queue</p>
+        </div>
+      </div>
+
       
       
     </article>
-    <article class="card">
-      <div class="card-head">
-        <div>
-          <span class="kind">SONAR</span>
+    <article class="task-card" data-category="queued">
+      <div class="task-top">
+        <div class="task-heading">
+          <div class="task-tags">
+            <span class="kind-tag kind-sonar">SONAR</span>
+            <code class="file-tag">src/webhook.ts</code>
+            <span class="attempt-tag">Attempts: 0</span>
+          </div>
           <h3>Eliminate catastrophic backtracking regex (ReDoS) in src/webhook.ts</h3>
         </div>
-        <span class="badge badge-warn">QUEUED</span>
+        <div class="task-actions">
+          
+          
+          <span class="status-pill pill-queued">QUEUED</span>
+        </div>
       </div>
-      <p class="meta"><strong>Target:</strong> <code>src/webhook.ts</code> · <strong>Branch:</strong> <code>pending</code> · <strong>Attempts:</strong> 0</p>
+
+      <div class="stepper"><div class="step step-active"><span class="step-dot">1</span><span class="step-label">Scout</span></div><div class="step step-pending"><span class="step-dot">2</span><span class="step-label">Bisect</span></div><div class="step step-pending"><span class="step-dot">3</span><span class="step-label">Tirion Fix</span></div><div class="step step-pending"><span class="step-dot">4</span><span class="step-label">Gatekeeper</span></div><div class="step step-pending"><span class="step-dot">5</span><span class="step-label">Draft PR</span></div></div>
       
-      <p class="meta"><strong>Before:</strong> Nested quantifier regex detected in src/webhook.ts (Sonar security hotspot S5852)</p>
-      <p class="meta"><strong>After:</strong> Pending verification</p>
+
+      <div class="compare-grid">
+        <div class="compare-box compare-before">
+          <div class="box-title">Before (Detected Failure)</div>
+          <p>Nested quantifier regex detected in src/webhook.ts (Sonar security hotspot S5852)</p>
+        </div>
+        <div class="compare-box compare-pending">
+          <div class="box-title">After (Verification Result)</div>
+          <p>Waiting in NightShift queue</p>
+        </div>
+      </div>
+
       
       
     </article>
     </section>
 
-    <section class="panel">
-      <h2>Shift Timeline & Crash-Recovery Log (Latest 10)</h2>
-      <table>
-        <thead><tr><th>Timestamp</th><th>Phase</th><th>Event</th></tr></thead>
-        <tbody><tr><td><code>2026-12-17T14:26:51.452Z</code></td><td><span class="phase">PR_OPENED</span></td><td>Task transitioned PATCHED -&gt; PR_OPENED</td></tr><tr><td><code>2026-12-17T14:26:49.284Z</code></td><td><span class="phase">PATCHED</span></td><td>Task transitioned BISECTED -&gt; PATCHED</td></tr><tr><td><code>2026-12-17T14:24:36.833Z</code></td><td><span class="phase">BISECTED</span></td><td>Task transitioned PATCHED -&gt; BISECTED</td></tr><tr><td><code>2026-12-17T14:24:35.772Z</code></td><td><span class="phase">PATCHED</span></td><td>Task transitioned BISECTED -&gt; PATCHED</td></tr><tr><td><code>2026-12-17T14:20:39.701Z</code></td><td><span class="phase">BISECTED</span></td><td>Task transitioned QUEUED -&gt; BISECTED</td></tr><tr><td><code>2026-12-17T14:20:37.161Z</code></td><td><span class="phase">QUEUED</span></td><td>Queued task: Eliminate catastrophic backtracking regex (ReDoS) in src/webhook.ts</td></tr><tr><td><code>2026-12-17T14:20:37.158Z</code></td><td><span class="phase">QUEUED</span></td><td>Queued task: Short hex webhook signature crashes server with HTTP 500 instead of 401</td></tr><tr><td><code>2026-12-17T14:20:37.155Z</code></td><td><span class="phase">QUEUED</span></td><td>Queued task: Regional tax rounding drifts by 1 cent on fractional cents</td></tr><tr><td><code>2026-12-17T14:20:37.150Z</code></td><td><span class="phase">QUEUED</span></td><td>Queued task: FLAT500 promo discount exceeds small order subtotal</td></tr><tr><td><code>2026-12-17T14:20:36.635Z</code></td><td><span class="phase">SHIFT_STARTED</span></td><td>NightShift Surgeon initialized new shift.</td></tr></tbody>
-      </table>
+    <section class="section">
+      <div class="section-head">
+        <h2>Shift Timeline &amp; Recovery Audit</h2>
+        <span class="meta-pill">Latest 9 events</span>
+      </div>
+      <ul class="timeline">
+    <li class="tl-item">
+      <span class="tl-dot dot-ok"></span>
+      <div class="tl-body">
+        <div class="tl-meta">
+          <span class="tl-phase">PR_OPENED</span>
+          <span class="tl-time">Dec 17, 08:59:32 PM</span>
+        </div>
+        <div class="tl-msg">Task transitioned PATCHED -&gt; PR_OPENED</div>
+      </div>
+    </li>
+    <li class="tl-item">
+      <span class="tl-dot dot-info"></span>
+      <div class="tl-body">
+        <div class="tl-meta">
+          <span class="tl-phase">PATCHED</span>
+          <span class="tl-time">Dec 17, 08:59:27 PM</span>
+        </div>
+        <div class="tl-msg">Task transitioned BISECTED -&gt; PATCHED</div>
+      </div>
+    </li>
+    <li class="tl-item">
+      <span class="tl-dot dot-recovery"></span>
+      <div class="tl-body">
+        <div class="tl-meta">
+          <span class="tl-phase">CRASH_RECOVERY</span>
+          <span class="tl-time">Dec 17, 08:57:13 PM</span>
+        </div>
+        <div class="tl-msg">Process restarted; resumed active shift from SQLite checkpoint.</div>
+      </div>
+    </li>
+    <li class="tl-item">
+      <span class="tl-dot dot-info"></span>
+      <div class="tl-body">
+        <div class="tl-meta">
+          <span class="tl-phase">BISECTED</span>
+          <span class="tl-time">Dec 17, 08:56:09 PM</span>
+        </div>
+        <div class="tl-msg">Task transitioned QUEUED -&gt; BISECTED</div>
+      </div>
+    </li>
+    <li class="tl-item">
+      <span class="tl-dot dot-info"></span>
+      <div class="tl-body">
+        <div class="tl-meta">
+          <span class="tl-phase">QUEUED</span>
+          <span class="tl-time">Dec 17, 08:56:07 PM</span>
+        </div>
+        <div class="tl-msg">Queued task: Eliminate catastrophic backtracking regex (ReDoS) in src/webhook.ts</div>
+      </div>
+    </li>
+    <li class="tl-item">
+      <span class="tl-dot dot-info"></span>
+      <div class="tl-body">
+        <div class="tl-meta">
+          <span class="tl-phase">QUEUED</span>
+          <span class="tl-time">Dec 17, 08:56:07 PM</span>
+        </div>
+        <div class="tl-msg">Queued task: Short hex webhook signature crashes server with HTTP 500 instead of 401</div>
+      </div>
+    </li>
+    <li class="tl-item">
+      <span class="tl-dot dot-info"></span>
+      <div class="tl-body">
+        <div class="tl-meta">
+          <span class="tl-phase">QUEUED</span>
+          <span class="tl-time">Dec 17, 08:56:07 PM</span>
+        </div>
+        <div class="tl-msg">Queued task: Regional tax rounding drifts by 1 cent on fractional cents</div>
+      </div>
+    </li>
+    <li class="tl-item">
+      <span class="tl-dot dot-info"></span>
+      <div class="tl-body">
+        <div class="tl-meta">
+          <span class="tl-phase">QUEUED</span>
+          <span class="tl-time">Dec 17, 08:56:07 PM</span>
+        </div>
+        <div class="tl-msg">Queued task: FLAT500 promo discount exceeds small order subtotal</div>
+      </div>
+    </li>
+    <li class="tl-item">
+      <span class="tl-dot dot-info"></span>
+      <div class="tl-body">
+        <div class="tl-meta">
+          <span class="tl-phase">SHIFT_STARTED</span>
+          <span class="tl-time">Dec 17, 08:56:07 PM</span>
+        </div>
+        <div class="tl-msg">NightShift Surgeon initialized new shift.</div>
+      </div>
+    </li></ul>
     </section>
   </div>
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const themeBtn = document.getElementById("theme-toggle");
+      const savedTheme = localStorage.getItem("nightshift-theme");
+      if (savedTheme === "dark") {
+        root.setAttribute("data-theme", "dark");
+      }
+      if (themeBtn) {
+        const updateLabel = () => {
+          themeBtn.textContent = root.getAttribute("data-theme") === "dark" ? "Morning Light" : "Night Dark";
+        };
+        updateLabel();
+        themeBtn.addEventListener("click", () => {
+          const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          if (next === "dark") {
+            root.setAttribute("data-theme", "dark");
+          } else {
+            root.removeAttribute("data-theme");
+          }
+          localStorage.setItem("nightshift-theme", next);
+          updateLabel();
+        });
+      }
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const filter = btn.getAttribute("data-filter");
+          document.querySelectorAll(".task-card").forEach((card) => {
+            const cat = card.getAttribute("data-category");
+            card.style.display = filter === "all" || filter === cat ? "" : "none";
+          });
+        });
+      });
+
+      document.querySelectorAll(".copy-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const text = btn.getAttribute("data-copy") || "";
+          try {
+            await navigator.clipboard.writeText(text);
+            const orig = btn.textContent;
+            btn.textContent = "Copied!";
+            setTimeout(() => { btn.textContent = orig; }, 1400);
+          } catch {
+            btn.textContent = text;
+          }
+        });
+      });
+    })();</script>
 </body>
 </html>

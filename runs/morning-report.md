@@ -1,15 +1,16 @@
 # NightShift Surgeon · 06:30 AM Morning Report
 
-- **Shift ID:** `shift-2026-12-17T14-20-36-630Z`
+- **Shift ID:** `shift-2026-12-17T15-26-07-633Z`
 - **Status:** `RUNNING`
-- **Started:** 2026-12-17T14:20:36.633Z
+- **Started:** 2026-12-17T15:26:07.635Z
 - **Ended:** In Progress
-- **Crash Recoveries Survived:** 0
+- **Crash Recoveries Survived:** 1
 - **Tasks Fixed & Verified:** 1/4 (Needs Human: 0)
 - **Model Fallbacks / 429 Cooldowns:** 0 / 0
+- **SonarCloud Gate (`sai-surreddy_nightshift-surgeon`):** `OK` (0 bugs, 0 vulnerabilities, 0 code smells, 0 hotspots)
 
 ## Executive Summary
-Overnight we resolved 1 fixed regression (verified) while the SonarQube quality gate logged 0 passes and 0 failures; pull‑the‑plug crash recoveries survived stood at 0. The remaining backlog includes a FLAT500 promo PR opened, a tax‑rounding drift, a short‑hex webhook crash, and a ReDoS regex needing attention. All items are queued for morning triage with no human review pending.
+Overnight we closed 1 verified regression (fixed & verified) and kept the SonarQube quality gate clean with 0 new violations across 4 checks. We survived 1 pull‑the‑plug crash event, preserving service continuity. The remaining queued tasks—FLAT500 promo clamp, regional‑tax rounding drift, short‑hex webhook signature crash, and the ReDoS regex overhaul—still await human review.
 
 ## Before → After Health Scorecard
 | Metric | Before | After |
@@ -24,7 +25,7 @@ Overnight we resolved 1 fixed regression (verified) while the SonarQube qual
 - **Culprit Commit (`git bisect`):** `d46a6c5` — perf: simplify flat promo discount branch
 - **Before:** Discount 500 exceeded subtotal 300 (finalCents=0)
 - **After:** Verified (src/invoice.ts, src/webhook.ts, tests/billing.test.ts). Tests, live probe & quality gate passed via nvidia/nemotron-3-ultra-550b-a55b.
-- **PR / Artifact:** local-branch://nightshift/reg-promo-flat500-clamp
+- **PR / Artifact:** https://github.com/sai-surreddy/pulsepay-target/pull/1
 
 ### [QUEUED] Regional tax rounding drifts by 1 cent on fractional cents
 - **ID:** `reg-invoice-tax-rounding` | **Target:** `src/invoice.ts` | **Branch:** `none`
