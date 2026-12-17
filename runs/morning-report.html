@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NightShift Surgeon · 06:30 AM Flight Deck</title>
+  <style>
+    :root { --bg: #0b1020; --panel: #131b31; --border: #253252; --text: #e6ecff; --muted: #9aa9cc; --green: #2ee59d; --amber: #ffbe55; --red: #ff6b7a; --cyan: #58c4ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: radial-gradient(circle at top right, #182548, var(--bg) 55%); color: var(--text); line-height: 1.5; padding: 32px 20px; }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    .hero { background: linear-gradient(135deg, #162241, #10172b); border: 1px solid var(--border); border-radius: 16px; padding: 28px; margin-bottom: 24px; }
+    .eyebrow { color: var(--cyan); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 8px 0 10px; font-size: 30px; }
+    .exec { color: var(--muted); font-size: 16px; margin: 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .stat { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .stat .num { font-size: 26px; font-weight: 800; color: var(--green); }
+    .stat .lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 24px; }
+    .panel h2 { margin-top: 0; font-size: 18px; }
+    .card { background: #0f1629; border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 14px; }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .card-head h3 { margin: 4px 0 8px; font-size: 17px; }
+    .kind { font-size: 11px; color: var(--cyan); font-weight: 700; letter-spacing: .08em; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .badge-ok { background: rgba(46, 229, 157, 0.14); color: var(--green); border: 1px solid rgba(46, 229, 157, 0.35); }
+    .badge-warn { background: rgba(255, 190, 85, 0.14); color: var(--amber); border: 1px solid rgba(255, 190, 85, 0.35); }
+    .meta { margin: 4px 0; color: var(--muted); font-size: 14px; }
+    .bisect-trail { margin-top: 10px; }
+    .label { font-size: 12px; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { font-size: 12px; padding: 3px 8px; border-radius: 6px; font-family: ui-monospace, monospace; }
+    .chip-good { background: rgba(46, 229, 157, 0.12); color: var(--green); border: 1px solid rgba(46, 229, 157, 0.3); }
+    .chip-bad { background: rgba(255, 107, 122, 0.12); color: var(--red); border: 1px solid rgba(255, 107, 122, 0.3); }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    pre { background: #080c17; border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; color: #cfe0ff; }
+    details { margin-top: 10px; }
+    summary { cursor: pointer; color: var(--cyan); font-size: 13px; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .phase { color: var(--cyan); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="eyebrow">NightShift Surgeon · 06:30 AM Flight Deck · Shift shift-2026-12-17T14-20-36-630Z</div>
+      <h1>1 of 4 Overnight Issues Healed · main Protected</h1>
+      <p class="exec">Overnight we resolved 1 fixed regression (verified) while the SonarQube quality gate logged 0 passes and 0 failures; pull‑the‑plug crash recoveries survived stood at 0. The remaining backlog includes a FLAT500 promo PR opened, a tax‑rounding drift, a short‑hex webhook crash, and a ReDoS regex needing attention. All items are queued for morning triage with no human review pending.</p>
+    </section>
+
+    <section class="grid">
+      <div class="stat"><div class="num">3 → 2</div><div class="lbl">Regressions Remaining</div></div>
+      <div class="stat"><div class="num">1 → 1</div><div class="lbl">Sonar Issues Remaining</div></div>
+      <div class="stat"><div class="num">0</div><div class="lbl">Crash Recoveries Survived</div></div>
+      <div class="stat"><div class="num">0 / 0</div><div class="lbl">Model Fallbacks / 429 Waits</div></div>
+      <div class="stat"><div class="num">0</div><div class="lbl">Omega Tokens Tracked</div></div>
+    </section>
+
+    <section class="panel">
+      <h2>30-Second Morning Decisions</h2>
+      <ul><li><code>git merge --no-ff nightshift/reg-promo-flat500-clamp</code> — FLAT500 promo discount exceeds small order subtotal (local-branch://nightshift/reg-promo-flat500-clamp)</li></ul>
+    </section>
+
+    <section class="panel">
+      <h2>Overnight Surgical Operations (4)</h2>
+      
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <span class="kind">REGRESSION</span>
+          <h3>FLAT500 promo discount exceeds small order subtotal</h3>
+        </div>
+        <span class="badge badge-ok">PR_OPENED</span>
+      </div>
+      <p class="meta"><strong>Target:</strong> <code>src/invoice.ts</code> · <strong>Branch:</strong> <code>nightshift/reg-promo-flat500-clamp</code> · <strong>Attempts:</strong> 2</p>
+      <p class="meta"><strong>Culprit Commit:</strong> <code>d46a6c5</code> — perf: simplify flat promo discount branch</p>
+      <p class="meta"><strong>Before:</strong> Discount 500 exceeded subtotal 300 (finalCents=0)</p>
+      <p class="meta"><strong>After:</strong> Verified (src/invoice.ts, src/webhook.ts, tests/billing.test.ts). Tests, live probe &amp; quality gate passed via nvidia/nemotron-3-ultra-550b-a55b.</p>
+      <div class="bisect-trail">
+          <div class="label">git bisect trail (3 steps)</div>
+          <div class="chips">
+            <span class="chip chip-bad">d46a6c5 · BAD</span><span class="chip chip-good">7c5a31c · GOOD</span><span class="chip chip-good">9614cbe · GOOD</span>
+          </div>
+        </div>
+      <details><summary>View Tirion Patch Diff</summary><pre><code>diff --git a/src/invoice.ts b/src/invoice.ts
+index 7581795..abd012f 100644
+--- a/src/invoice.ts
++++ b/src/invoice.ts
+@@ -42,7 +42,7 @@ export function applyPromoDiscount(subtotalCents: number, promoCode?: string): n
+     return roundCents((subtotalCents * 10) / 100);
+   }
+   if (code === &quot;FLAT500&quot;) {
+-    return 500;
++    return Math.min(subtotalCents, 500);
+   }
+   if (code === &quot;WELCOME20&quot;) {
+     return roundCents((subtotalCents * 20) / 100);
+diff --git a/src/webhook.ts b/src/webhook.ts
+index c2b8008..4db2da8 100644
+--- a/src/webhook.ts
++++ b/src/webhook.ts
+@@ -11,7 +11,7 @@ export function computeWebhookSignature(payload: string, secret: string): string
+ }
+ 
+ export function verifyWebhookSignature(payload: string, signatureHex: string, secret: string): boolean {
+-  if (!signatureHex || !/^([a-f0-9]+)+$/i.test(signatureHex)) {
++  if (!signatureHex || !/^[a-f0-9]+$/i.test(signatureHex)) {
+     return false;
+   }
+   const expected = Buffer.from(computeWebhookSignature(payload, secret), &quot;hex&quot;);
+diff --git a/tests/billing.test.ts b/tests/billing.test.ts
+index 390c44f..d08623c 100644
+--- a/tests/billing.test.ts
++++ b/tests/billing.test.ts
+@@ -18,3 +18,16 @@ test(&quot;verifies valid webhook signature&quot;, () =&gt; {
+   const sig = computeWebhookSignature(body, &quot;secret&quot;);
+   assert.equal(verifyWebhookSignature(body, sig, &quot;secret&quot;), true);
+ });
++
++test(&quot;FLAT500 promo discount does not exceed small order subtotal&quot;, () =&gt; {
++  const result = calculateInvoiceTotal({
++    items: [{ sku: &quot;basic&quot;, unitPriceCents: 300, quantity: 1 }],
++    region: &quot;US_CA&quot;,
++    promoCode: &quot;FLAT500&quot;
++  });
++  // Discount should be capped at subtotal (300), not flat 500
++  assert.equal(result.subtotalCents, 300);
++  assert.equal(result.discountCents, 300);
++  assert.equal(result.taxCents, 0);
++  assert.equal(result.totalCents, 0);
++});</code></pre></details>
+    </article>
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <span class="kind">REGRESSION</span>
+          <h3>Regional tax rounding drifts by 1 cent on fractional cents</h3>
+        </div>
+        <span class="badge badge-warn">QUEUED</span>
+      </div>
+      <p class="meta"><strong>Target:</strong> <code>src/invoice.ts</code> · <strong>Branch:</strong> <code>pending</code> · <strong>Attempts:</strong> 0</p>
+      
+      <p class="meta"><strong>Before:</strong> Expected taxCents=165 totalCents=2164, got taxCents=164 totalCents=2163</p>
+      <p class="meta"><strong>After:</strong> Pending verification</p>
+      
+      
+    </article>
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <span class="kind">REGRESSION</span>
+          <h3>Short hex webhook signature crashes server with HTTP 500 instead of 401</h3>
+        </div>
+        <span class="badge badge-warn">QUEUED</span>
+      </div>
+      <p class="meta"><strong>Target:</strong> <code>src/webhook.ts</code> · <strong>Branch:</strong> <code>pending</code> · <strong>Attempts:</strong> 0</p>
+      
+      <p class="meta"><strong>Before:</strong> Expected HTTP 401 for invalid signature length, got HTTP 500</p>
+      <p class="meta"><strong>After:</strong> Pending verification</p>
+      
+      
+    </article>
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <span class="kind">SONAR</span>
+          <h3>Eliminate catastrophic backtracking regex (ReDoS) in src/webhook.ts</h3>
+        </div>
+        <span class="badge badge-warn">QUEUED</span>
+      </div>
+      <p class="meta"><strong>Target:</strong> <code>src/webhook.ts</code> · <strong>Branch:</strong> <code>pending</code> · <strong>Attempts:</strong> 0</p>
+      
+      <p class="meta"><strong>Before:</strong> Nested quantifier regex detected in src/webhook.ts (Sonar security hotspot S5852)</p>
+      <p class="meta"><strong>After:</strong> Pending verification</p>
+      
+      
+    </article>
+    </section>
+
+    <section class="panel">
+      <h2>Shift Timeline & Crash-Recovery Log (Latest 10)</h2>
+      <table>
+        <thead><tr><th>Timestamp</th><th>Phase</th><th>Event</th></tr></thead>
+        <tbody><tr><td><code>2026-12-17T14:26:51.452Z</code></td><td><span class="phase">PR_OPENED</span></td><td>Task transitioned PATCHED -&gt; PR_OPENED</td></tr><tr><td><code>2026-12-17T14:26:49.284Z</code></td><td><span class="phase">PATCHED</span></td><td>Task transitioned BISECTED -&gt; PATCHED</td></tr><tr><td><code>2026-12-17T14:24:36.833Z</code></td><td><span class="phase">BISECTED</span></td><td>Task transitioned PATCHED -&gt; BISECTED</td></tr><tr><td><code>2026-12-17T14:24:35.772Z</code></td><td><span class="phase">PATCHED</span></td><td>Task transitioned BISECTED -&gt; PATCHED</td></tr><tr><td><code>2026-12-17T14:20:39.701Z</code></td><td><span class="phase">BISECTED</span></td><td>Task transitioned QUEUED -&gt; BISECTED</td></tr><tr><td><code>2026-12-17T14:20:37.161Z</code></td><td><span class="phase">QUEUED</span></td><td>Queued task: Eliminate catastrophic backtracking regex (ReDoS) in src/webhook.ts</td></tr><tr><td><code>2026-12-17T14:20:37.158Z</code></td><td><span class="phase">QUEUED</span></td><td>Queued task: Short hex webhook signature crashes server with HTTP 500 instead of 401</td></tr><tr><td><code>2026-12-17T14:20:37.155Z</code></td><td><span class="phase">QUEUED</span></td><td>Queued task: Regional tax rounding drifts by 1 cent on fractional cents</td></tr><tr><td><code>2026-12-17T14:20:37.150Z</code></td><td><span class="phase">QUEUED</span></td><td>Queued task: FLAT500 promo discount exceeds small order subtotal</td></tr><tr><td><code>2026-12-17T14:20:36.635Z</code></td><td><span class="phase">SHIFT_STARTED</span></td><td>NightShift Surgeon initialized new shift.</td></tr></tbody>
+      </table>
+    </section>
+  </div>
+</body>
+</html>

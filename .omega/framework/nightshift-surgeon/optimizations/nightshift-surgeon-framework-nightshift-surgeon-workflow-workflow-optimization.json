@@ -1,0 +1,43 @@
+{
+  "agents": [
+    "../agents/nightshift-surgeon.json"
+  ],
+  "candidates": [
+    {
+      "agents": [
+        "../agents/nightshift-surgeon.json"
+      ],
+      "description": "Baseline candidate generated from a code-first Omega workflow.",
+      "id": "nightshift-surgeon-workflow-baseline",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "bundleId": "nightshift-surgeon-framework",
+            "role": "baseline",
+            "workflowId": "nightshift-surgeon-workflow"
+          }
+        }
+      },
+      "workflow": "../workflows/nightshift-surgeon-workflow.json"
+    }
+  ],
+  "constraints": {
+    "maxFailedSuites": 0,
+    "minImprovement": 0,
+    "minScore": 1,
+    "requireAllPassed": true
+  },
+  "id": "nightshift-surgeon-framework-nightshift-surgeon-workflow-workflow-optimization",
+  "metadata": {
+    "omega": {
+      "framework": {
+        "bundleId": "nightshift-surgeon-framework",
+        "optimizer": "workflow",
+        "workflowId": "nightshift-surgeon-workflow"
+      }
+    }
+  },
+  "workflowEvalSuites": [
+    "../workflow-evals/nightshift-surgeon-framework-nightshift-surgeon-workflow-workflow-eval.json"
+  ]
+}

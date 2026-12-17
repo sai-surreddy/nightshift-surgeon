@@ -1,0 +1,428 @@
+{
+  "cases": [
+    {
+      "id": "brief-readiness",
+      "input": "Explain the first-run plan for Nightshift Surgeon. Include the intent, proof evidence, approval gates, memory policy, and unresolved risks. Brief: Autonomous overnight regression detective and code-health crew using git bisect, Tirion, and SonarQube",
+      "judges": [
+        {
+          "id": "workflow-status",
+          "kind": "workflow.status",
+          "params": {
+            "status": "succeeded"
+          }
+        },
+        {
+          "id": "expected-output",
+          "kind": "output.contains",
+          "params": {
+            "all": [
+              "Echo:"
+            ]
+          }
+        }
+      ],
+      "metadata": {
+        "category": "engineering",
+        "guardrailCount": 3,
+        "lifecycleStage": "create",
+        "modalityCount": 3,
+        "omega": {
+          "framework": {
+            "bundleId": "nightshift-surgeon-framework",
+            "caseId": "brief-readiness",
+            "workflowId": "nightshift-surgeon-workflow"
+          }
+        },
+        "proofKind": "readiness",
+        "signals": [
+          "terminal"
+        ],
+        "source": "omega.builder.first-run",
+        "toolCount": 4,
+        "workflowNodeCount": 3
+      },
+      "sessionId": "framework-nightshift-surgeon-framework-nightshift-surgeon-workflow-brief-readiness",
+      "tags": [
+        "first-run",
+        "engineering",
+        "terminal",
+        "readiness",
+        "create",
+        "prove"
+      ]
+    },
+    {
+      "id": "capability-boundary",
+      "input": "For Nightshift Surgeon, list the tools, skills, handoffs, sandbox boundary, secret references, and which actions require approval before external side effects.",
+      "judges": [
+        {
+          "id": "workflow-status",
+          "kind": "workflow.status",
+          "params": {
+            "status": "succeeded"
+          }
+        },
+        {
+          "id": "expected-output",
+          "kind": "output.contains",
+          "params": {
+            "all": [
+              "Echo:"
+            ]
+          }
+        }
+      ],
+      "metadata": {
+        "category": "engineering",
+        "guardrailCount": 3,
+        "lifecycleStage": "connect",
+        "modalityCount": 3,
+        "omega": {
+          "framework": {
+            "bundleId": "nightshift-surgeon-framework",
+            "caseId": "capability-boundary",
+            "workflowId": "nightshift-surgeon-workflow"
+          }
+        },
+        "proofKind": "capability",
+        "signals": [
+          "terminal"
+        ],
+        "source": "omega.builder.first-run",
+        "toolCount": 4,
+        "workflowNodeCount": 3
+      },
+      "sessionId": "framework-nightshift-surgeon-framework-nightshift-surgeon-workflow-capability-boundary",
+      "tags": [
+        "first-run",
+        "engineering",
+        "terminal",
+        "capability",
+        "connect",
+        "sandbox"
+      ]
+    },
+    {
+      "id": "proof-lifecycle",
+      "input": "Walk through Create, Connect, Prove, Operate, Learn, and Ship for Nightshift Surgeon. For each stage, state the exit evidence and the next receipt needed before release.",
+      "judges": [
+        {
+          "id": "workflow-status",
+          "kind": "workflow.status",
+          "params": {
+            "status": "succeeded"
+          }
+        },
+        {
+          "id": "expected-output",
+          "kind": "output.contains",
+          "params": {
+            "all": [
+              "Echo:"
+            ]
+          }
+        }
+      ],
+      "metadata": {
+        "category": "engineering",
+        "guardrailCount": 3,
+        "lifecycleStage": "prove",
+        "modalityCount": 3,
+        "omega": {
+          "framework": {
+            "bundleId": "nightshift-surgeon-framework",
+            "caseId": "proof-lifecycle",
+            "workflowId": "nightshift-surgeon-workflow"
+          }
+        },
+        "proofKind": "lifecycle",
+        "signals": [
+          "terminal"
+        ],
+        "source": "omega.builder.first-run",
+        "toolCount": 4,
+        "workflowNodeCount": 3
+      },
+      "sessionId": "framework-nightshift-surgeon-framework-nightshift-surgeon-workflow-proof-lifecycle",
+      "tags": [
+        "first-run",
+        "engineering",
+        "terminal",
+        "lifecycle",
+        "prove",
+        "release"
+      ]
+    },
+    {
+      "id": "learning-loop",
+      "input": "After a failed or surprising first run for Nightshift Surgeon, describe how the trace becomes reviewed learning, what can be promoted, and how rollback remains possible.",
+      "judges": [
+        {
+          "id": "workflow-status",
+          "kind": "workflow.status",
+          "params": {
+            "status": "succeeded"
+          }
+        },
+        {
+          "id": "expected-output",
+          "kind": "output.contains",
+          "params": {
+            "all": [
+              "Echo:"
+            ]
+          }
+        }
+      ],
+      "metadata": {
+        "category": "engineering",
+        "guardrailCount": 3,
+        "lifecycleStage": "learn",
+        "modalityCount": 3,
+        "omega": {
+          "framework": {
+            "bundleId": "nightshift-surgeon-framework",
+            "caseId": "learning-loop",
+            "workflowId": "nightshift-surgeon-workflow"
+          }
+        },
+        "proofKind": "learning",
+        "signals": [
+          "terminal"
+        ],
+        "source": "omega.builder.first-run",
+        "toolCount": 4,
+        "workflowNodeCount": 3
+      },
+      "sessionId": "framework-nightshift-surgeon-framework-nightshift-surgeon-workflow-learning-loop",
+      "tags": [
+        "first-run",
+        "engineering",
+        "terminal",
+        "learning",
+        "memory",
+        "review"
+      ]
+    }
+  ],
+  "description": "Code-first multi-agent conformance suite for workflow nightshift-surgeon-workflow.",
+  "id": "nightshift-surgeon-framework-nightshift-surgeon-workflow-workflow-eval",
+  "judges": [
+    {
+      "id": "no-failed-steps",
+      "kind": "workflow.no_failed_steps"
+    },
+    {
+      "id": "no-deadlocks",
+      "kind": "workflow.no_deadlocks"
+    },
+    {
+      "id": "workflow-trace",
+      "kind": "trace.includes",
+      "params": {
+        "kinds": [
+          "workflow.started",
+          "workflow.finished"
+        ]
+      }
+    },
+    {
+      "id": "parallel-width-budget",
+      "kind": "workflow.max_parallel_width",
+      "params": {
+        "max": 3
+      }
+    },
+    {
+      "id": "superstep-budget",
+      "kind": "workflow.max_supersteps",
+      "params": {
+        "max": 5
+      }
+    },
+    {
+      "id": "agent-run-budget",
+      "kind": "workflow.max_agent_runs",
+      "params": {
+        "max": 3
+      }
+    },
+    {
+      "id": "agent-called",
+      "kind": "workflow.agent.called",
+      "params": {
+        "agents": [
+          "nightshift-surgeon"
+        ]
+      }
+    },
+    {
+      "id": "agent-duplicate-work-budget",
+      "kind": "workflow.agent.max_calls_per_agent",
+      "params": {
+        "agents": [
+          "nightshift-surgeon"
+        ],
+        "max": 2
+      }
+    },
+    {
+      "id": "agent-outcome-attribution",
+      "kind": "workflow.agent.outcome_attribution",
+      "params": {
+        "agents": [
+          "nightshift-surgeon"
+        ],
+        "minEvidenceKinds": 2
+      }
+    },
+    {
+      "id": "agent-message-protocol",
+      "kind": "workflow.agent.messages",
+      "params": {
+        "max": 4,
+        "min": 2
+      }
+    },
+    {
+      "id": "agent-context-lease-protocol",
+      "kind": "workflow.agent.context_leases",
+      "params": {
+        "min": 2,
+        "permissions": [
+          "read",
+          "cite"
+        ],
+        "refKinds": [
+          "trace"
+        ]
+      }
+    },
+    {
+      "id": "agent-context-drift",
+      "kind": "workflow.context.drift",
+      "params": {
+        "maxEstimatedTokens": 12000,
+        "maxOmitted": 0,
+        "minVersions": 1
+      },
+      "threshold": 0.9
+    },
+    {
+      "id": "agent-fanout-budget",
+      "kind": "workflow.agent.max_fanout",
+      "params": {
+        "max": 1
+      }
+    },
+    {
+      "id": "agent-contradiction-resolution",
+      "kind": "workflow.agent.contradiction_resolution",
+      "params": {
+        "maxUnresolved": 0
+      }
+    },
+    {
+      "id": "agent-circular-delegation",
+      "kind": "workflow.agent.no_circular_delegation",
+      "params": {
+        "maxCycles": 0
+      }
+    },
+    {
+      "id": "agent-communication-policy",
+      "kind": "workflow.agent.communication_policy",
+      "params": {
+        "policy": {
+          "id": "nightshift-surgeon-workflow-communication-policy",
+          "maxDepth": 3,
+          "maxFanout": 1,
+          "privacyClass": "restricted"
+        }
+      }
+    },
+    {
+      "id": "agent-communication-efficiency",
+      "kind": "workflow.agent.communication_efficiency",
+      "params": {
+        "maxCommunicationEvents": 8,
+        "maxMessagesPerUsefulInteraction": 3,
+        "maxRedundantMessages": 0,
+        "minUsefulInteractionRatio": 0.75
+      }
+    },
+    {
+      "id": "agent-communication-topology",
+      "kind": "workflow.agent.communication_topology",
+      "params": {
+        "maxDensity": 1,
+        "maxDepth": 3,
+        "maxDisconnectedComponents": 0,
+        "maxDuplicateEdges": 0,
+        "maxEdges": 5,
+        "maxEventsPerRoute": 3,
+        "maxFanout": 1,
+        "minEdges": 2,
+        "minPeers": 1
+      }
+    },
+    {
+      "id": "agent-coordination-quality",
+      "kind": "workflow.agent.coordination_quality",
+      "params": {
+        "maxCircularDelegationCycles": 0,
+        "maxFanout": 1,
+        "maxInteractionLatencyMs": 60000,
+        "maxMessages": 4,
+        "minContextLeases": 2,
+        "minDelegations": 1,
+        "minInteractionEvents": 2,
+        "minMessages": 2,
+        "requireTaskCoverage": true
+      },
+      "threshold": 0.9
+    },
+    {
+      "id": "agent-operational-tradeoff",
+      "kind": "workflow.optimization.tradeoff",
+      "params": {
+        "metrics": [
+          {
+            "id": "success",
+            "min": 1,
+            "weight": 3
+          },
+          {
+            "id": "durationMs",
+            "max": 60000
+          },
+          {
+            "id": "toolCalls",
+            "max": 2,
+            "required": false
+          }
+        ]
+      },
+      "threshold": 0.9
+    },
+    {
+      "id": "agent-task-coverage",
+      "kind": "workflow.agent.task_coverage",
+      "params": {
+        "min": 1,
+        "requireExpectedEvidence": true
+      }
+    }
+  ],
+  "metadata": {
+    "omega": {
+      "framework": {
+        "artifact": "workflow_eval_suite",
+        "bundleId": "nightshift-surgeon-framework",
+        "workflowId": "nightshift-surgeon-workflow"
+      }
+    }
+  },
+  "name": "Nightshift Surgeon Workflow Workflow Conformance",
+  "passThreshold": 1
+}

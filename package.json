@@ -1,0 +1,32 @@
+{
+  "name": "nightshift-surgeon",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/shift-runner.ts once",
+    "shift:once": "tsx src/shift-runner.ts once",
+    "shift:6h": "tsx src/shift-runner.ts start --hours 6 --interval-sec 300",
+    "shift:resume": "tsx src/shift-runner.ts resume",
+    "shift:report": "tsx src/shift-runner.ts report",
+    "shift:status": "tsx src/shift-runner.ts status",
+    "quickstart": "tsx quickstart.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "validate": "omega validate --spec omega.agent.json --json",
+    "workflow": "omega workflow run omega.workflow.json --input \"hello\" --json",
+    "framework": "omega framework check .omega/framework/*/omega.framework.json --json",
+    "check:scaffold": "tsx scripts/check-scaffold.ts",
+    "prepack": "npm run check:scaffold"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "^1.5.0",
+    "@future-agi/omega-memory": "^1.5.0",
+    "@future-agi/omega-sdk": "^1.5.0",
+    "vitest": "^5.1.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.21",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}
