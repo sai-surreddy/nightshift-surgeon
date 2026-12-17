@@ -133,12 +133,19 @@ export function createNightShiftSociety(params: {
     ): Promise<string> {
       const passedCount = tasks.filter((t) => t.status === "VERIFIED" || t.status === "PR_OPENED").length;
       const needsHumanCount = tasks.filter((t) => t.status === "NEEDS_HUMAN" || t.status === "ROLLED_BACK").length;
+      const completedList = tasks
+        .filter((t) => t.status === "VERIFIED" || t.status === "PR_OPENED")
+        .map((t) => `- [${t.status}] ${t.title} (${t.branchName ?? "no-branch"})`);
+      const pendingList = tasks
+        .filter((t) => t.status !== "VERIFIED" && t.status !== "PR_OPENED")
+        .map((t) => `- [${t.status}] ${t.title}`);
       const prompt = [
         `Shift ID: ${currentShiftId}`,
         `Tasks total: ${tasks.length}, Fixed & verified: ${passedCount}, Needs human review: ${needsHumanCount}`,
         `Pull-the-plug crash recoveries survived: ${crashRecoveries}`,
-        `Tasks summary:\n${tasks.map((t) => `- [${t.status}] ${t.title} (${t.branchName ?? "no-branch"})`).join("\n")}`,
-        `Write a crisp 3-sentence Morning Shift Handover summary.`
+        `Completed / PR Ready:\n${completedList.length > 0 ? completedList.join("\n") : "- None yet"}`,
+        `Still Pending / Needs Review:\n${pendingList.length > 0 ? pendingList.join("\n") : "- None"}`,
+        `Write a crisp 3-sentence Morning Shift Handover summary. Only list Completed items as fixed, and only list Still Pending items as remaining.`
       ].join("\n\n");
 
       try {

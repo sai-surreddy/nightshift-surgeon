@@ -10,7 +10,9 @@
 - **SonarCloud Gate (`sai-surreddy_nightshift-surgeon`):** `OK` (0 bugs, 0 vulnerabilities, 0 code smells, 0 hotspots)
 
 ## Executive Summary
-Overnight we closed 1 verified regression (fixed & verified) and kept the SonarQube quality gate clean with 0 new violations across 4 checks. We survived 1 pull‑the‑plug crash event, preserving service continuity. The remaining queued tasks—FLAT500 promo clamp, regional‑tax rounding drift, short‑hex webhook signature crash, and the ReDoS regex overhaul—still await human review.
+Overnight we fixed 1 regression and survived 1 pull‑the‑plug crash, with SonarQube reporting 0 new quality issues.  
+Completed work: the FLAT500 promo‑discount clamp PR (nightshift/reg‑promo‑flat500‑clamp) addressing the “discount exceeds subtotal” bug.  
+Remaining pending items: regional tax rounding drift (±1 c on fractional cents), the short‑hex webhook signature that crashes the server with HTTP 500 instead of 401, and the ReDoS‑prone regex in src/webhook.ts.
 
 ## Before → After Health Scorecard
 | Metric | Before | After |

@@ -376,7 +376,7 @@ function renderReportCss(): string {
     .ring-text { position: absolute; inset: 0; display: grid; place-items: center; font-size: 18px; font-weight: 800; color: var(--text); }
     .gauge-meta { font-size: 13px; color: var(--text-muted); }
     .gauge-meta strong { display: block; color: var(--text); font-size: 15px; margin-bottom: 2px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
     .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow); }
     .kpi-label { font-size: 12px; font-weight: 600; color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.05em; }
     .kpi-value { font-size: 26px; font-weight: 800; margin: 6px 0 4px; letter-spacing: -0.02em; }
@@ -433,7 +433,7 @@ function renderReportCss(): string {
     .bisect-arrow { color: var(--text-soft); font-weight: 700; }
     .diff-drawer summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); padding: 4px 0; }
     .diff-view { margin-top: 8px; border-radius: 10px; background: var(--code-bg); color: var(--code-text); padding: 12px; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.5; }
-    .diff-line { white-space: pre; padding: 1px 6px; border-radius: 3px; }
+    .diff-line { white-space: pre-wrap; overflow-wrap: anywhere; padding: 1px 6px; border-radius: 3px; }
     .diff-add { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
     .diff-del { background: rgba(248, 113, 113, 0.18); color: #fca5a5; }
     .diff-meta { color: #93c5fd; font-weight: 600; }
@@ -450,7 +450,9 @@ function renderReportCss(): string {
     .tl-time { color: var(--text-soft); }
     .tl-msg { font-size: 13.5px; color: var(--text-muted); margin-top: 2px; }
     code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; }
-    @media (max-width: 720px) { .stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); } }`;
+    @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 720px) { .stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }`;
 }
 
 function renderReportClientScript(): string {
