@@ -8,7 +8,7 @@ import {
 } from "./git-bisect.js";
 import { ShiftLogger } from "./logger.js";
 import { generateMorningReports } from "./morning-report.js";
-import { runAllProbes } from "./probes.js";
+import { fetchSonarCloudGateSummary, runAllProbes } from "./probes.js";
 import { ShiftStateStore, type TaskRecord } from "./state-store.js";
 import { runTirionSurgeon } from "./tirion-surgeon.js";
 import { verifyAndStageTask } from "./verifier.js";
@@ -233,13 +233,19 @@ async function writeReports(params: {
     tasks,
     shift.crashRecoveries
   );
+  const sonarGate = await fetchSonarCloudGateSummary({
+    hostUrl: params.config.sonarHostUrl,
+    token: params.config.sonarToken,
+    projectKey: params.config.sonarProjectKey
+  });
   const { htmlPath, mdPath } = generateMorningReports({
     runsDir: params.config.runsDir,
     shift,
     tasks,
     telemetry,
     events,
-    executiveSummary
+    executiveSummary,
+    sonarGate
   });
   params.logger.log("INFO", "Briefer", `Generated 06:30 AM Morning Report`, {
     htmlPath: path.basename(htmlPath),

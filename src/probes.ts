@@ -199,3 +199,57 @@ export async function runAllProbes(repoDir: string): Promise<ProbeCheckResult[]>
   const quality = runStaticQualityProbes(repoDir);
   return [...http, ...quality];
 }
+
+export interface SonarCloudGateSummary {
+  readonly projectKey: string;
+  readonly qualityGateStatus: string;
+  readonly bugs: number;
+  readonly vulnerabilities: number;
+  readonly codeSmells: number;
+  readonly securityHotspots: number;
+}
+
+/** Query live SonarQube Cloud Quality Gate & code health measures for the project. */
+export async function fetchSonarCloudGateSummary(params: {
+  hostUrl?: string;
+  token?: string;
+  projectKey?: string;
+}): Promise<SonarCloudGateSummary | null> {
+  if (!params.projectKey) {
+    return null;
+  }
+  const host = (params.hostUrl ?? "https://sonarcloud.io").replace(/\/+$/, "");
+  const headers: Record<string, string> = {};
+  if (params.token) {
+    headers.Authorization = `Basic ${Buffer.from(`${params.token}:`).toString("base64")}`;
+  }
+
+  try {
+    const qgRes = await fetch(
+      `${host}/api/qualitygates/project_status?projectKey=${encodeURIComponent(params.projectKey)}`,
+      { headers }
+    );
+    const measuresRes = await fetch(
+      `${host}/api/measures/component?component=${encodeURIComponent(params.projectKey)}&metricKeys=bugs,vulnerabilities,code_smells,security_hotspots`,
+      { headers }
+    );
+    if (!qgRes.ok || !measuresRes.ok) {
+      return null;
+    }
+    const qgJson = (await qgRes.json()) as { projectStatus?: { status?: string } };
+    const mJson = (await measuresRes.json()) as {
+      component?: { measures?: Array<{ metric: string; value: string }> };
+    };
+    const byMetric = new Map((mJson.component?.measures ?? []).map((m) => [m.metric, Number(m.value)]));
+    return {
+      projectKey: params.projectKey,
+      qualityGateStatus: qgJson.projectStatus?.status ?? "UNKNOWN",
+      bugs: byMetric.get("bugs") ?? 0,
+      vulnerabilities: byMetric.get("vulnerabilities") ?? 0,
+      codeSmells: byMetric.get("code_smells") ?? 0,
+      securityHotspots: byMetric.get("security_hotspots") ?? 0
+    };
+  } catch {
+    return null;
+  }
+}

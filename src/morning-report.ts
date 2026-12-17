@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { BisectStep } from "./git-bisect.js";
+import type { SonarCloudGateSummary } from "./probes.js";
 import type {
   ModelTelemetryRecord,
   ShiftEventRecord,
@@ -15,6 +16,7 @@ export interface MorningReportInput {
   readonly telemetry: readonly ModelTelemetryRecord[];
   readonly events: readonly ShiftEventRecord[];
   readonly executiveSummary: string;
+  readonly sonarGate?: SonarCloudGateSummary | null;
 }
 
 function escapeHtml(text: string): string {
@@ -86,7 +88,7 @@ function renderTaskCard(task: TaskRecord): string {
 /** Generate both `runs/morning-report.html` and `runs/morning-report.md`. */
 export function generateMorningReports(input: MorningReportInput): { htmlPath: string; mdPath: string } {
   mkdirSync(input.runsDir, { recursive: true });
-  const { shift, tasks, telemetry, events, executiveSummary } = input;
+  const { shift, tasks, telemetry, events, executiveSummary, sonarGate } = input;
 
   const fixedTasks = tasks.filter((t) => t.status === "VERIFIED" || t.status === "PR_OPENED");
   const needsReviewTasks = tasks.filter((t) => t.status === "NEEDS_HUMAN" || t.status === "ROLLED_BACK");
@@ -175,6 +177,7 @@ export function generateMorningReports(input: MorningReportInput): { htmlPath: s
       <div class="stat"><div class="num">${shift.crashRecoveries}</div><div class="lbl">Crash Recoveries Survived</div></div>
       <div class="stat"><div class="num">${fallbacksCount} / ${rateLimitsCount}</div><div class="lbl">Model Fallbacks / 429 Waits</div></div>
       <div class="stat"><div class="num">${totalTokens.toLocaleString()}</div><div class="lbl">Omega Tokens Tracked</div></div>
+      <div class="stat"><div class="num">${escapeHtml(sonarGate?.qualityGateStatus ?? "LOCAL")}</div><div class="lbl">SonarCloud Gate (${sonarGate ? `${sonarGate.bugs}B/${sonarGate.vulnerabilities}V/${sonarGate.codeSmells}S` : "local"})</div></div>
     </section>
 
     <section class="panel">
@@ -208,6 +211,9 @@ export function generateMorningReports(input: MorningReportInput): { htmlPath: s
     `- **Crash Recoveries Survived:** ${shift.crashRecoveries}`,
     `- **Tasks Fixed & Verified:** ${fixedTasks.length}/${tasks.length} (Needs Human: ${needsReviewTasks.length})`,
     `- **Model Fallbacks / 429 Cooldowns:** ${fallbacksCount} / ${rateLimitsCount}`,
+    sonarGate
+      ? `- **SonarCloud Gate (\`${sonarGate.projectKey}\`):** \`${sonarGate.qualityGateStatus}\` (${sonarGate.bugs} bugs, ${sonarGate.vulnerabilities} vulnerabilities, ${sonarGate.codeSmells} code smells, ${sonarGate.securityHotspots} hotspots)`
+      : `- **SonarCloud Gate:** Local static checks`,
     ``,
     `## Executive Summary`,
     executiveSummary,
