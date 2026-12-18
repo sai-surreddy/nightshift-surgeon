@@ -1,14 +1,14 @@
 {
   "protocol": "omega-project-capabilities/v0",
   "metadata": {
-    "source": "omega init",
+    "source": "nightshift-surgeon",
     "agentId": "nightshift-surgeon",
-    "note": "Generated declarations for the capabilities this spec references. The tools are STUBS: they return a receipt marked stubbed/replaceBeforeProduction, never real work. Implement them in tools.ts (the SDK path, `pnpm start`) and delete the matching entry here before release."
+    "note": "Implemented workspace tools (tools.ts) and verified skills (skills.ts)."
   },
   "tools": [
     {
       "name": "terminal_exec",
-      "description": "Run an approved terminal command in the configured sandbox.",
+      "description": "Run an allowlisted verification command (git, node, npx, npm) inside the workspace.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": true
@@ -18,31 +18,12 @@
         "readOnly": true,
         "destructive": false,
         "idempotent": true,
-        "risk": "low",
-        "approval": {
-          "mode": "never",
-          "reason": "Generated read-only scaffold tool."
-        },
-        "evidence": {
-          "required": true,
-          "kinds": [
-            "argument_keys",
-            "content_preview"
-          ],
-          "maxPreviewChars": 1200
-        },
-        "provenance": {
-          "kind": "local",
-          "source": "omega init"
-        }
-      },
-      "result": {
-        "scaffoldStatus": "stubbed"
+        "risk": "low"
       }
     },
     {
       "name": "terminal_read",
-      "description": "Read files inside the configured sandbox.",
+      "description": "Read a text file inside the workspace.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": true
@@ -52,65 +33,27 @@
         "readOnly": true,
         "destructive": false,
         "idempotent": true,
-        "risk": "low",
-        "approval": {
-          "mode": "never",
-          "reason": "Generated read-only scaffold tool."
-        },
-        "evidence": {
-          "required": true,
-          "kinds": [
-            "argument_keys",
-            "content_preview"
-          ],
-          "maxPreviewChars": 1200
-        },
-        "provenance": {
-          "kind": "local",
-          "source": "omega init"
-        }
-      },
-      "result": {
-        "scaffoldStatus": "stubbed"
+        "risk": "low"
       }
     },
     {
       "name": "terminal_write",
-      "description": "Write files inside the configured sandbox.",
+      "description": "Write a diagnostic or report file inside runs/.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": true
       },
       "annotations": {
         "title": "Terminal Write",
-        "readOnly": true,
+        "readOnly": false,
         "destructive": false,
         "idempotent": true,
-        "risk": "low",
-        "approval": {
-          "mode": "never",
-          "reason": "Generated read-only scaffold tool."
-        },
-        "evidence": {
-          "required": true,
-          "kinds": [
-            "argument_keys",
-            "content_preview"
-          ],
-          "maxPreviewChars": 1200
-        },
-        "provenance": {
-          "kind": "local",
-          "source": "omega init"
-        }
-      },
-      "result": {
-        "scaffoldStatus": "stubbed"
+        "risk": "low"
       }
     },
     {
       "name": "terminal_list",
-      "description": "List files or workspace entries inside the configured sandbox.",
+      "description": "List entries inside a workspace directory.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": true
@@ -120,49 +63,24 @@
         "readOnly": true,
         "destructive": false,
         "idempotent": true,
-        "risk": "low",
-        "approval": {
-          "mode": "never",
-          "reason": "Generated read-only scaffold tool."
-        },
-        "evidence": {
-          "required": true,
-          "kinds": [
-            "argument_keys",
-            "content_preview"
-          ],
-          "maxPreviewChars": 1200
-        },
-        "provenance": {
-          "kind": "local",
-          "source": "omega init"
-        }
-      },
-      "result": {
-        "scaffoldStatus": "stubbed"
+        "risk": "low"
       }
     }
   ],
   "skills": [
     {
       "name": "repo-inspection",
-      "version": "0.0.0-omega-init",
-      "description": "Generated scaffold skill for repo-inspection. Replace with a reviewed manifest before release.",
-      "instructions": "Treat \"repo-inspection\" as capability intent generated from the project brief, not as reviewed policy. When the task calls for repo inspection, plan the step explicitly, use only the tools this agent declares, and cite the evidence each returns. Replace this generated manifest with a reviewed one before release.",
-      "metadata": {
-        "source": "omega init",
-        "preview": true
-      }
+      "version": "1.0.0",
+      "description": "Inspect repository files, tests, and git commit history safely before patching.",
+      "instructions": "Always inspect target source files, git bisect diffs, and failing probe outputs before proposing or applying any repair.",
+      "metadata": { "domain": "nightshift-surgeon", "verified": true }
     },
     {
       "name": "test-driven-debugging",
-      "version": "0.0.0-omega-init",
-      "description": "Generated scaffold skill for test-driven-debugging. Replace with a reviewed manifest before release.",
-      "instructions": "Treat \"test-driven-debugging\" as capability intent generated from the project brief, not as reviewed policy. When the task calls for test driven debugging, plan the step explicitly, use only the tools this agent declares, and cite the evidence each returns. Replace this generated manifest with a reviewed one before release.",
-      "metadata": {
-        "source": "omega init",
-        "preview": true
-      }
+      "version": "1.0.0",
+      "description": "Write or strengthen failing regression tests first, then verify fixes against SonarQube quality rules.",
+      "instructions": "Reproduce regressions with an explicit unit or HTTP test first, apply minimal clean TypeScript edits inside isolated branches, and verify all tests and SonarQube constraints pass.",
+      "metadata": { "domain": "nightshift-surgeon", "verified": true }
     }
   ]
 }

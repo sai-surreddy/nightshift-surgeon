@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { BisectStep } from "./git-bisect.js";
 import type { SonarCloudGateSummary } from "./probes.js";
@@ -6,11 +6,14 @@ import type {
   ModelTelemetryRecord,
   ShiftEventRecord,
   ShiftRecord,
+  TaskKind,
   TaskRecord,
   TaskStatus
 } from "./state-store.js";
+import { parseTirionResultFile, type TirionResultStats } from "./tirion-surgeon.js";
 
 export interface MorningReportInput {
+  readonly rootDir?: string;
   readonly runsDir: string;
   readonly shift: ShiftRecord;
   readonly tasks: readonly TaskRecord[];
@@ -18,6 +21,14 @@ export interface MorningReportInput {
   readonly events: readonly ShiftEventRecord[];
   readonly executiveSummary: string;
   readonly sonarGate?: SonarCloudGateSummary | null;
+  readonly learnedLessons?: readonly string[];
+}
+
+interface TaskExecutionStats {
+  readonly tirion?: TirionResultStats;
+  readonly omegaSubagentSessionId?: string;
+  readonly durationMs?: number;
+  readonly modelUsed?: string;
 }
 
 interface ReportMetrics {
@@ -30,8 +41,20 @@ interface ReportMetrics {
   readonly sonarTotal: number;
   readonly fallbacksCount: number;
   readonly rateLimitsCount: number;
-  readonly totalTokens: number;
+  readonly totalInputTokens: number;
+  readonly totalCachedTokens: number;
+  readonly totalOutputTokens: number;
+  readonly totalToolCalls: number;
+  readonly cacheHitPercent: number;
   readonly completionPercent: number;
+  readonly taskStats: Map<string, TaskExecutionStats>;
+}
+
+interface OmegaSubagentSummary {
+  readonly id: string;
+  readonly task: string;
+  readonly durationMs?: number;
+  readonly status: string;
 }
 
 function escapeHtml(text: string): string {
@@ -72,24 +95,129 @@ function formatTimestamp(iso: string | null): string {
   });
 }
 
+function loadOmegaSubagentSessions(rootDir?: string): OmegaSubagentSummary[] {
+  if (!rootDir) {
+    return [];
+  }
+  const storePath = path.join(rootDir, ".omega", "subagent-sessions.json");
+  if (!existsSync(storePath)) {
+    return [];
+  }
+  try {
+    const parsed = JSON.parse(readFileSync(storePath, "utf8")) as unknown;
+    const records = Array.isArray(parsed)
+      ? parsed
+      : ((parsed as { records?: unknown[] }).records ?? []);
+    return records
+      .filter((r): r is Record<string, unknown> => Boolean(r && typeof r === "object"))
+      .map((r) => {
+        const result = (r.result ?? {}) as Record<string, unknown>;
+        return {
+          id: String(r.id ?? ""),
+          task: String(r.task ?? ""),
+          durationMs: typeof result.durationMs === "number" ? result.durationMs : undefined,
+          status: String(r.status ?? "")
+        };
+      });
+  } catch {
+    return [];
+  }
+}
+
+function findTirionResultForTask(runsDir: string, taskId: string): TirionResultStats | undefined {
+  const resultsDir = path.join(runsDir, "tirion-results");
+  if (!existsSync(resultsDir)) {
+    return undefined;
+  }
+  const files = readdirSync(resultsDir)
+    .filter((f) => f.startsWith(`${taskId}-try-`) && f.endsWith(".json"))
+    .sort()
+    .reverse();
+  for (const file of files) {
+    const parsed = parseTirionResultFile(path.join(resultsDir, file));
+    if (parsed) {
+      return parsed;
+    }
+  }
+  return undefined;
+}
+
+function parseTaskMetadata(raw: string | null): Record<string, unknown> | null {
+  if (!raw) {
+    return null;
+  }
+  try {
+    return JSON.parse(raw) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
+function collectTaskExecutionStats(
+  input: MorningReportInput,
+  omegaSessions: readonly OmegaSubagentSummary[]
+): Map<string, TaskExecutionStats> {
+  const map = new Map<string, TaskExecutionStats>();
+
+  for (const task of input.tasks) {
+    const meta = parseTaskMetadata(task.sourceMetadata);
+    const tirion = findTirionResultForTask(input.runsDir, task.id);
+    const matchingOmega = [...omegaSessions]
+      .reverse()
+      .find((s) => s.status === "succeeded" && s.task.includes(task.id));
+    const telemetryRow = [...input.telemetry]
+      .reverse()
+      .find((t) => t.taskId === task.id && t.agent === "TirionSurgeon" && t.status === "OK");
+
+    const metaOmegaId =
+      meta && typeof meta.omegaSubagentSessionId === "string" ? meta.omegaSubagentSessionId : undefined;
+    const metaModel = meta && typeof meta.modelUsed === "string" ? meta.modelUsed : undefined;
+
+    map.set(task.id, {
+      tirion,
+      omegaSubagentSessionId: metaOmegaId ?? matchingOmega?.id,
+      durationMs: telemetryRow?.latencyMs ?? matchingOmega?.durationMs,
+      modelUsed: metaModel ?? telemetryRow?.model
+    });
+  }
+
+  return map;
+}
+
 function computeReportStats(input: MorningReportInput): ReportMetrics {
   const { tasks, telemetry } = input;
   const fixedTasks = tasks.filter((t) => t.status === "VERIFIED" || t.status === "PR_OPENED");
   const needsReviewTasks = tasks.filter((t) => t.status === "NEEDS_HUMAN" || t.status === "ROLLED_BACK");
-  const queuedTasks = tasks.filter(
-    (t) =>
-      t.status !== "VERIFIED" &&
-      t.status !== "PR_OPENED" &&
-      t.status !== "NEEDS_HUMAN" &&
-      t.status !== "ROLLED_BACK"
-  );
+  const queuedTasks = tasks.filter((t) => taskStatusCategory(t.status) === "queued");
   const regressionsFixed = fixedTasks.filter((t) => t.kind === "regression").length;
   const regressionsTotal = tasks.filter((t) => t.kind === "regression").length;
   const sonarFixed = fixedTasks.filter((t) => t.kind === "sonar").length;
   const sonarTotal = tasks.filter((t) => t.kind === "sonar").length;
   const fallbacksCount = telemetry.filter((t) => t.status === "FALLBACK").length;
   const rateLimitsCount = telemetry.filter((t) => t.status === "RATE_LIMIT").length;
-  const totalTokens = telemetry.reduce((sum, t) => sum + t.tokensUsed, 0);
+
+  const omegaSessions = loadOmegaSubagentSessions(input.rootDir);
+  const taskStats = collectTaskExecutionStats(input, omegaSessions);
+
+  let totalInputTokens = 0;
+  let totalCachedTokens = 0;
+  let totalOutputTokens = 0;
+  let totalToolCalls = 0;
+
+  for (const stat of taskStats.values()) {
+    if (stat.tirion) {
+      totalInputTokens += stat.tirion.inputTokens;
+      totalCachedTokens += stat.tirion.cachedInputTokens;
+      totalOutputTokens += stat.tirion.outputTokens;
+      totalToolCalls += stat.tirion.toolCalls;
+    }
+  }
+  if (totalInputTokens === 0) {
+    totalInputTokens = telemetry.reduce((sum, t) => sum + t.tokensUsed, 0);
+  }
+
+  const cacheHitPercent =
+    totalInputTokens > 0 ? Math.round((totalCachedTokens / totalInputTokens) * 100) : 0;
   const completionPercent = tasks.length > 0 ? Math.round((fixedTasks.length / tasks.length) * 100) : 0;
 
   return {
@@ -102,8 +230,13 @@ function computeReportStats(input: MorningReportInput): ReportMetrics {
     sonarTotal,
     fallbacksCount,
     rateLimitsCount,
-    totalTokens,
-    completionPercent
+    totalInputTokens,
+    totalCachedTokens,
+    totalOutputTokens,
+    totalToolCalls,
+    cacheHitPercent,
+    completionPercent,
+    taskStats
   };
 }
 
@@ -131,9 +264,17 @@ function pipelineStepIndex(status: TaskStatus): number {
   return order[status];
 }
 
-function renderPipelineStepper(status: TaskStatus): string {
+const STAGE_TWO_LABELS: Record<TaskKind, string> = {
+  regression: "Bisect",
+  sonar: "Sonar Scan",
+  github_issue: "Issue Scan",
+  test_failure: "Test Probe",
+  docs: "Docs Scan"
+};
+
+function renderPipelineStepper(status: TaskStatus, kind: TaskKind): string {
   const current = pipelineStepIndex(status);
-  const steps = ["Scout", "Bisect", "Tirion Fix", "Gatekeeper", "Draft PR"];
+  const steps = ["Scout", STAGE_TWO_LABELS[kind], "Tirion Fix", "Gatekeeper", "Draft PR"];
   const items = steps.map((label, idx) => {
     const stepNum = idx + 1;
     let cls = "step-pending";
@@ -191,12 +332,42 @@ function renderTaskActionLink(task: TaskRecord): string {
     return `<a class="btn btn-primary" href="${escapeHtml(task.prUrl)}" target="_blank" rel="noopener">Open Draft PR ↗</a>`;
   }
   if (task.branchName) {
-    return `<span class="branch-pill">Branch: <code>${escapeHtml(task.branchName)}</code></span>`;
+    return `<span class="branch-pill"><code>${escapeHtml(task.branchName)}</code></span>`;
   }
   return "";
 }
 
-function renderTaskCard(task: TaskRecord): string {
+function renderTaskTelemetryStrip(stat?: TaskExecutionStats): string {
+  if (!stat || (!stat.tirion && !stat.omegaSubagentSessionId && !stat.durationMs)) {
+    return "";
+  }
+  const pills: string[] = [];
+  if (stat.modelUsed) {
+    pills.push(`<span class="tel-pill tel-model">${escapeHtml(stat.modelUsed)}</span>`);
+  }
+  if (stat.durationMs) {
+    pills.push(`<span class="tel-pill">${(stat.durationMs / 1000).toFixed(1)}s</span>`);
+  }
+  if (stat.tirion) {
+    const total = stat.tirion.inputTokens + stat.tirion.outputTokens;
+    const hit =
+      stat.tirion.inputTokens > 0
+        ? Math.round((stat.tirion.cachedInputTokens / stat.tirion.inputTokens) * 100)
+        : 0;
+    pills.push(
+      `<span class="tel-pill tel-cache">${total.toLocaleString("en-US")} tok · ${hit}% cached</span>`
+    );
+    pills.push(`<span class="tel-pill">${stat.tirion.toolSuccesses}/${stat.tirion.toolCalls} tools</span>`);
+  }
+  if (stat.omegaSubagentSessionId) {
+    pills.push(
+      `<button type="button" class="tel-pill tel-replay copy-btn" data-copy="omega subagent replay ${escapeHtml(stat.omegaSubagentSessionId)}">Replay: ${escapeHtml(stat.omegaSubagentSessionId.slice(0, 22))}…</button>`
+    );
+  }
+  return `<div class="telemetry-strip">${pills.join("")}</div>`;
+}
+
+function renderTaskCard(task: TaskRecord, stat?: TaskExecutionStats): string {
   const category = taskStatusCategory(task.status);
   const statusMap: Record<"ready" | "queued" | "human", { cls: string; label: string }> = {
     ready: { cls: "pill-ok", label: task.status === "PR_OPENED" ? "PR READY" : "VERIFIED" },
@@ -212,7 +383,7 @@ function renderTaskCard(task: TaskRecord): string {
 
   const culpritRow = task.culpritCommit
     ? `<div class="culprit-banner">
-        <strong>Root-Cause Commit:</strong>
+        <strong>Culprit Commit</strong>
         <code>${escapeHtml(task.culpritCommit.slice(0, 7))}</code>
         <span>${escapeHtml(task.culpritSubject ?? "")}</span>
       </div>`
@@ -231,7 +402,7 @@ function renderTaskCard(task: TaskRecord): string {
       <div class="task-top">
         <div class="task-heading">
           <div class="task-tags">
-            <span class="kind-tag kind-${escapeHtml(task.kind)}">${escapeHtml(task.kind.toUpperCase())}</span>
+            <span class="kind-tag kind-${escapeHtml(task.kind)}">${escapeHtml(task.kind.replace("_", " ").toUpperCase())}</span>
             <code class="file-tag">${escapeHtml(task.targetFile)}</code>
             <span class="attempt-tag">Attempts: ${task.attempts}</span>
           </div>
@@ -244,7 +415,8 @@ function renderTaskCard(task: TaskRecord): string {
         </div>
       </div>
 
-      ${renderPipelineStepper(task.status)}
+      ${renderPipelineStepper(task.status, task.kind)}
+      ${renderTaskTelemetryStrip(stat)}
       ${culpritRow}
 
       <div class="compare-grid">
@@ -279,6 +451,63 @@ function renderProgressRing(percent: number): string {
     </div>`;
 }
 
+function renderTokenBreakdownPanel(tasks: readonly TaskRecord[], stats: ReportMetrics): string {
+  const rows = tasks.map((task) => {
+    const exec = stats.taskStats.get(task.id);
+    const input = exec?.tirion?.inputTokens ?? 0;
+    const cached = exec?.tirion?.cachedInputTokens ?? 0;
+    const maxTokens = Math.max(
+      1,
+      ...tasks.map((t) => stats.taskStats.get(t.id)?.tirion?.inputTokens ?? 0)
+    );
+    const totalPct = input > 0 ? Math.max(6, Math.round((input / maxTokens) * 100)) : 0;
+    const cachePct = input > 0 ? Math.round((cached / input) * 100) : 0;
+    const secs = exec?.durationMs ? `${(exec.durationMs / 1000).toFixed(1)}s` : "queued";
+
+    return `
+      <div class="chart-row">
+        <div class="chart-label">
+          <code>${escapeHtml(task.id)}</code>
+          <span class="chart-meta">${input > 0 ? `${input.toLocaleString("en-US")} in · ${cachePct}% cached · ${secs}` : secs}</span>
+        </div>
+        <div class="chart-track">
+          <div class="chart-bar-total" style="width: ${totalPct}%">
+            <div class="chart-bar-cached" style="width: ${cachePct}%"></div>
+          </div>
+        </div>
+      </div>`;
+  });
+
+  return `
+    <div class="subpanel">
+      <div class="subpanel-head">
+        <h3>Tirion Token &amp; KV-Cache Telemetry</h3>
+        <span class="badge-mono">${stats.cacheHitPercent}% cache hit</span>
+      </div>
+      <div class="chart-legend">
+        <span><i class="leg-dot leg-cached"></i>Cached Prefix Tokens</span>
+        <span><i class="leg-dot leg-fresh"></i>Fresh Input Tokens</span>
+      </div>
+      <div class="chart-list">${rows.join("")}</div>
+    </div>`;
+}
+
+function renderMemoryLessonsPanel(lessons: readonly string[]): string {
+  const items =
+    lessons.length > 0
+      ? lessons.slice(0, 6).map((l) => `<li class="lesson-item">${escapeHtml(l)}</li>`).join("")
+      : `<li class="lesson-empty">Workspace memory initialized (<code>@future-agi/omega-memory</code>) — lessons persist automatically as repairs run.</li>`;
+
+  return `
+    <div class="subpanel">
+      <div class="subpanel-head">
+        <h3>Omega Learned Memory (<code>@future-agi/omega-memory</code>)</h3>
+        <span class="badge-mono">${lessons.length} stored</span>
+      </div>
+      <ul class="lesson-list">${items}</ul>
+    </div>`;
+}
+
 function renderTimelineItem(event: ShiftEventRecord): string {
   let dotCls = "dot-info";
   if (event.phase === "CRASH_RECOVERY") {
@@ -304,154 +533,197 @@ function renderTimelineItem(event: ShiftEventRecord): string {
 function renderReportCss(): string {
   return `
     :root {
-      --bg: #f6f8fb;
-      --surface: #ffffff;
-      --surface-subtle: #f1f5f9;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --text: #0f172a;
-      --text-muted: #475569;
-      --text-soft: #64748b;
-      --accent: #2563eb;
-      --accent-soft: #eff6ff;
-      --ok: #059669;
-      --ok-soft: #ecfdf5;
+      --bg-canvas: #090a0f;
+      --bg-surface-1: #101218;
+      --bg-surface-2: #161922;
+      --bg-surface-3: #1f2430;
+      --border-subtle: #202531;
+      --border-default: #2d3548;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-tertiary: #64748b;
+      --brand-primary: #635bff;
+      --brand-accent: #5e6ad2;
+      --brand-glow: rgba(99, 91, 255, 0.16);
+      --ok-bg: rgba(34, 197, 94, 0.12);
+      --ok-border: rgba(34, 197, 94, 0.3);
+      --ok-text: #4ade80;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.3);
+      --warn-text: #fbbf24;
+      --bad-bg: rgba(239, 68, 68, 0.12);
+      --bad-border: rgba(239, 68, 68, 0.3);
+      --bad-text: #f87171;
+      --info-bg: rgba(59, 130, 246, 0.12);
+      --info-border: rgba(59, 130, 246, 0.3);
+      --info-text: #38bdf8;
+      --purple-bg: rgba(168, 85, 247, 0.14);
+      --purple-border: rgba(168, 85, 247, 0.34);
+      --purple-text: #c084fc;
+      --code-bg: #06070b;
+      --code-text: #e2e8f0;
+    }
+    html[data-theme="light"] {
+      --bg-canvas: #f8fafc;
+      --bg-surface-1: #ffffff;
+      --bg-surface-2: #f1f5f9;
+      --bg-surface-3: #e2e8f0;
+      --border-subtle: #e2e8f0;
+      --border-default: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-tertiary: #64748b;
+      --brand-primary: #4f46e5;
+      --brand-accent: #4338ca;
+      --brand-glow: rgba(79, 70, 229, 0.1);
+      --ok-bg: #ecfdf5;
       --ok-border: #a7f3d0;
-      --warn: #d97706;
-      --warn-soft: #fffbeb;
+      --ok-text: #047857;
+      --warn-bg: #fffbeb;
       --warn-border: #fde68a;
-      --bad: #dc2626;
-      --bad-soft: #fef2f2;
+      --warn-text: #b45309;
+      --bad-bg: #fef2f2;
       --bad-border: #fecaca;
-      --recovery: #7c3aed;
-      --recovery-soft: #f5f3ff;
+      --bad-text: #b91c1c;
+      --info-bg: #eff6ff;
+      --info-border: #bfdbfe;
+      --info-text: #0369a1;
+      --purple-bg: #f5f3ff;
+      --purple-border: #ddd6fe;
+      --purple-text: #6d28d9;
       --code-bg: #0f172a;
       --code-text: #e2e8f0;
-      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.04);
-    }
-    html[data-theme="dark"] {
-      --bg: #09090b;
-      --surface: #111114;
-      --surface-subtle: #18181b;
-      --border: #27272a;
-      --border-strong: #3f3f46;
-      --text: #fafafa;
-      --text-muted: #a1a1aa;
-      --text-soft: #71717a;
-      --accent: #3b82f6;
-      --accent-soft: rgba(59, 130, 246, 0.12);
-      --ok: #10b981;
-      --ok-soft: rgba(16, 185, 129, 0.1);
-      --ok-border: rgba(16, 185, 129, 0.3);
-      --warn: #f59e0b;
-      --warn-soft: rgba(245, 158, 11, 0.1);
-      --warn-border: rgba(245, 158, 11, 0.3);
-      --bad: #f87171;
-      --bad-soft: rgba(248, 113, 113, 0.1);
-      --bad-border: rgba(248, 113, 113, 0.3);
-      --recovery: #a78bfa;
-      --recovery-soft: rgba(167, 139, 250, 0.12);
-      --code-bg: #050507;
-      --code-text: #e4e4e7;
-      --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.3);
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; -webkit-font-smoothing: antialiased; }
-    .container { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    body { margin: 0; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg-canvas); color: var(--text-primary); line-height: 1.55; letter-spacing: -0.01em; -webkit-font-smoothing: antialiased; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 28px 20px 72px; }
     .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
-    .brand-mark { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, #2563eb, #059669); color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 800; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+    .brand-mark { width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, #635bff, #38bdf8); color: #fff; display: grid; place-items: center; font-size: 12.5px; font-weight: 800; box-shadow: 0 0 18px var(--brand-glow); }
     .topbar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .meta-pill { font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); }
-    .sonar-ok { color: var(--ok); background: var(--ok-soft); border-color: var(--ok-border); }
-    .hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 26px 28px; box-shadow: var(--shadow); margin-bottom: 20px; }
-    .hero-copy { flex: 1 1 560px; }
-    .hero-kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
-    .hero h1 { margin: 0 0 10px; font-size: 28px; letter-spacing: -0.02em; line-height: 1.2; }
-    .hero-summary { margin: 0; color: var(--text-muted); font-size: 15px; }
-    .hero-gauge { display: flex; align-items: center; gap: 16px; background: var(--surface-subtle); border: 1px solid var(--border); padding: 14px 18px; border-radius: 14px; }
+    .meta-pill { display: inline-flex; align-items: center; gap: 6px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border-subtle); background: var(--bg-surface-1); color: var(--text-secondary); }
+    .sonar-ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok-text); box-shadow: 0 0 8px var(--ok-text); }
+    .hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; background: var(--bg-surface-1); box-shadow: 0 0 0 1px var(--border-subtle), 0 8px 28px rgba(0,0,0,0.28); border-radius: 14px; padding: 26px 28px; margin-bottom: 18px; }
+    .hero-copy { flex: 1 1 580px; }
+    .hero-kicker { font-size: 11.5px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--brand-accent); margin-bottom: 8px; }
+    .hero h1 { margin: 0 0 10px; font-size: 28px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; }
+    .hero-summary { margin: 0 0 14px; color: var(--text-secondary); font-size: 14.5px; }
+    .arch-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .arch-chip { font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 6px; background: var(--bg-surface-2); border: 1px solid var(--border-subtle); color: var(--text-secondary); }
+    .arch-arrow { color: var(--text-tertiary); font-size: 12px; }
+    .hero-gauge { display: flex; align-items: center; gap: 16px; background: var(--bg-surface-2); border: 1px solid var(--border-subtle); padding: 14px 18px; border-radius: 12px; }
     .ring-wrap { position: relative; width: 88px; height: 88px; }
-    .ring-bg { stroke: var(--border); }
-    .ring-fg { stroke: var(--ok); transition: stroke-dashoffset 0.35s ease; }
-    .ring-text { position: absolute; inset: 0; display: grid; place-items: center; font-size: 18px; font-weight: 800; color: var(--text); }
-    .gauge-meta { font-size: 13px; color: var(--text-muted); }
-    .gauge-meta strong { display: block; color: var(--text); font-size: 15px; margin-bottom: 2px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
-    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow); }
-    .kpi-label { font-size: 12px; font-weight: 600; color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.05em; }
-    .kpi-value { font-size: 26px; font-weight: 800; margin: 6px 0 4px; letter-spacing: -0.02em; }
-    .kpi-sub { font-size: 12.5px; color: var(--text-muted); }
-    .val-ok { color: var(--ok); }
-    .val-recovery { color: var(--recovery); }
-    .section { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px 24px; box-shadow: var(--shadow); margin-bottom: 20px; }
+    .ring-bg { stroke: var(--border-default); }
+    .ring-fg { stroke: var(--ok-text); transition: stroke-dashoffset 0.35s ease; }
+    .ring-text { position: absolute; inset: 0; display: grid; place-items: center; font-family: ui-monospace, Menlo, monospace; font-size: 18px; font-weight: 700; }
+    .gauge-meta { font-size: 13px; color: var(--text-secondary); }
+    .gauge-meta strong { display: block; color: var(--text-primary); font-size: 15px; margin-bottom: 2px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .kpi-card { background: var(--bg-surface-1); box-shadow: 0 0 0 1px var(--border-subtle); border-radius: 12px; padding: 16px 18px; transition: background-color 0.15s ease, box-shadow 0.15s ease; }
+    .kpi-card:hover { background: var(--bg-surface-2); box-shadow: 0 0 0 1px var(--border-default); }
+    .kpi-label { font-size: 11.5px; font-weight: 600; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.06em; }
+    .kpi-value { font-family: ui-monospace, Menlo, monospace; font-size: 26px; font-weight: 700; margin: 6px 0 4px; letter-spacing: -0.03em; }
+    .kpi-sub { font-size: 12.5px; color: var(--text-secondary); }
+    .c-ok { color: var(--ok-text); }
+    .c-cyan { color: var(--info-text); }
+    .c-purple { color: var(--purple-text); }
+    .c-amber { color: var(--warn-text); }
+    .split-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .subpanel { background: var(--bg-surface-1); box-shadow: 0 0 0 1px var(--border-subtle); border-radius: 12px; padding: 18px 20px; }
+    .subpanel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .subpanel-head h3 { margin: 0; font-size: 15px; font-weight: 600; }
+    .badge-mono { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; padding: 3px 8px; border-radius: 6px; background: var(--purple-bg); border: 1px solid var(--purple-border); color: var(--purple-text); }
+    .chart-legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; }
+    .leg-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; }
+    .leg-cached { background: var(--purple-text); }
+    .leg-fresh { background: var(--info-text); }
+    .chart-list { display: grid; gap: 10px; }
+    .chart-row { display: grid; gap: 4px; }
+    .chart-label { display: flex; justify-content: space-between; align-items: center; font-size: 12px; gap: 8px; }
+    .chart-meta { color: var(--text-tertiary); font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; }
+    .chart-track { width: 100%; height: 8px; border-radius: 999px; background: var(--bg-surface-3); overflow: hidden; }
+    .chart-bar-total { height: 100%; background: var(--info-text); border-radius: 999px; overflow: hidden; }
+    .chart-bar-cached { height: 100%; background: var(--purple-text); }
+    .lesson-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    .lesson-item { font-size: 12.5px; color: var(--text-secondary); padding: 8px 10px; border-radius: 8px; background: var(--bg-surface-2); border: 1px solid var(--border-subtle); }
+    .lesson-empty { font-size: 13px; color: var(--text-tertiary); }
+    .section { background: var(--bg-surface-1); box-shadow: 0 0 0 1px var(--border-subtle); border-radius: 14px; padding: 20px 22px; margin-bottom: 18px; }
     .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-    .section-head h2 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
-    .decisions-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-    .decision-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 10px; background: var(--surface-subtle); border: 1px solid var(--border); }
+    .section-head h2 { margin: 0; font-size: 17px; font-weight: 600; }
+    .decisions-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    .decision-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 14px; border-radius: 10px; background: var(--bg-surface-2); border: 1px solid var(--border-subtle); }
     .filter-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-    .tab-btn { border: 1px solid var(--border); background: var(--surface-subtle); color: var(--text-muted); padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .btn { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); cursor: pointer; text-decoration: none; transition: opacity 0.15s ease; }
-    .btn:hover { opacity: 0.88; }
-    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .btn-ghost { background: var(--surface); color: var(--text); }
-    .task-card { border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; background: var(--surface); margin-bottom: 14px; }
+    .tab-btn { border: 1px solid var(--border-subtle); background: var(--bg-surface-2); color: var(--text-secondary); padding: 5px 11px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: var(--brand-primary); color: #fff; border-color: var(--brand-primary); }
+    .btn { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 7px; border: 1px solid var(--border-default); cursor: pointer; text-decoration: none; transition: opacity 0.15s ease; }
+    .btn:hover { opacity: 0.9; }
+    .btn-primary { background: var(--brand-primary); color: #fff; border-color: var(--brand-primary); }
+    .btn-ghost { background: var(--bg-surface-2); color: var(--text-primary); }
+    .task-card { border: 1px solid var(--border-subtle); border-radius: 12px; padding: 18px 20px; background: var(--bg-surface-2); margin-bottom: 14px; }
     .task-card:last-child { margin-bottom: 0; }
-    .task-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+    .task-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
     .task-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
-    .task-heading h3 { margin: 0; font-size: 16.5px; letter-spacing: -0.01em; }
+    .task-heading h3 { margin: 0; font-size: 16px; font-weight: 600; }
     .task-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .kind-tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; letter-spacing: 0.05em; }
-    .kind-regression { background: var(--accent-soft); color: var(--accent); }
-    .kind-sonar { background: var(--warn-soft); color: var(--warn); }
-    .kind-docs { background: var(--surface-subtle); color: var(--text-muted); }
-    .file-tag, .attempt-tag, .branch-pill { font-size: 12px; color: var(--text-muted); background: var(--surface-subtle); padding: 2px 8px; border-radius: 6px; }
-    .status-pill { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid transparent; }
-    .pill-ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok-border); }
-    .pill-queued { background: var(--surface-subtle); color: var(--text-muted); border-color: var(--border); }
-    .pill-warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn-border); }
-    .stepper { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
-    .step { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; border: 1px solid var(--border); background: var(--surface-subtle); color: var(--text-soft); }
-    .step-dot { width: 18px; height: 18px; border-radius: 999px; display: grid; place-items: center; font-size: 11px; background: var(--border); color: var(--text); flex-shrink: 0; }
-    .step-done { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); }
-    .step-done .step-dot { background: var(--ok); color: #fff; }
-    .step-active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-    .step-active .step-dot { background: var(--accent); color: #fff; }
-    .culprit-banner { padding: 10px 14px; border-radius: 10px; background: var(--warn-soft); border: 1px solid var(--warn-border); font-size: 13.5px; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 12px; }
-    .compare-box { border-radius: 10px; padding: 12px 14px; border: 1px solid var(--border); font-size: 13.5px; }
-    .compare-box p { margin: 4px 0 0; color: var(--text); }
-    .compare-before { background: var(--bad-soft); border-color: var(--bad-border); }
-    .compare-after { background: var(--ok-soft); border-color: var(--ok-border); }
-    .compare-pending { background: var(--surface-subtle); }
-    .box-title { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 4px; }
-    .bisect-box { padding: 12px 14px; border-radius: 10px; background: var(--surface-subtle); border: 1px solid var(--border); margin-bottom: 10px; }
+    .kind-tag { font-family: ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 5px; letter-spacing: 0.04em; }
+    .kind-regression { background: var(--info-bg); border: 1px solid var(--info-border); color: var(--info-text); }
+    .kind-sonar { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); }
+    .kind-test_failure { background: var(--bad-bg); border: 1px solid var(--bad-border); color: var(--bad-text); }
+    .kind-github_issue { background: var(--purple-bg); border: 1px solid var(--purple-border); color: var(--purple-text); }
+    .kind-docs { background: var(--bg-surface-3); border: 1px solid var(--border-default); color: var(--text-secondary); }
+    .file-tag, .attempt-tag, .branch-pill { font-size: 12px; color: var(--text-secondary); background: var(--bg-surface-1); border: 1px solid var(--border-subtle); padding: 2px 8px; border-radius: 6px; }
+    .status-pill { font-family: ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; border: 1px solid transparent; }
+    .pill-ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+    .pill-queued { background: var(--bg-surface-1); color: var(--text-tertiary); border-color: var(--border-subtle); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+    .stepper { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .step { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; border: 1px solid var(--border-subtle); background: var(--bg-surface-1); color: var(--text-tertiary); }
+    .step-dot { width: 18px; height: 18px; border-radius: 999px; display: grid; place-items: center; font-size: 11px; background: var(--bg-surface-3); color: var(--text-secondary); flex-shrink: 0; }
+    .step-done { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+    .step-done .step-dot { background: var(--ok-text); color: #052e16; }
+    .step-active { background: var(--info-bg); border-color: var(--info-border); color: var(--info-text); }
+    .step-active .step-dot { background: var(--info-text); color: #082f49; }
+    .telemetry-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .tel-pill { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; padding: 3px 8px; border-radius: 6px; background: var(--bg-surface-1); border: 1px solid var(--border-subtle); color: var(--text-secondary); }
+    .tel-model { color: var(--info-text); border-color: var(--info-border); background: var(--info-bg); }
+    .tel-cache { color: var(--purple-text); border-color: var(--purple-border); background: var(--purple-bg); }
+    .tel-replay { cursor: pointer; color: var(--text-primary); }
+    .culprit-banner { padding: 9px 13px; border-radius: 8px; background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); font-size: 13px; margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+    .compare-box { border-radius: 8px; padding: 11px 13px; border: 1px solid var(--border-subtle); font-size: 13px; }
+    .compare-box p { margin: 4px 0 0; color: var(--text-primary); }
+    .compare-before { background: var(--bad-bg); border-color: var(--bad-border); }
+    .compare-after { background: var(--ok-bg); border-color: var(--ok-border); }
+    .compare-pending { background: var(--bg-surface-1); }
+    .box-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); margin-bottom: 4px; }
+    .bisect-box { padding: 10px 13px; border-radius: 8px; background: var(--bg-surface-1); border: 1px solid var(--border-subtle); margin-bottom: 10px; }
     .bisect-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
-    .bisect-node { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 12px; font-family: ui-monospace, Consolas, monospace; }
-    .node-good { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); }
-    .node-bad { background: var(--bad-soft); border-color: var(--bad-border); color: var(--bad); font-weight: 700; }
-    .bisect-arrow { color: var(--text-soft); font-weight: 700; }
-    .diff-drawer summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); padding: 4px 0; }
-    .diff-view { margin-top: 8px; border-radius: 10px; background: var(--code-bg); color: var(--code-text); padding: 12px; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.5; }
+    .bisect-node { display: flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 6px; border: 1px solid var(--border-subtle); font-size: 12px; font-family: ui-monospace, Menlo, monospace; }
+    .node-good { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+    .node-bad { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad-text); font-weight: 700; }
+    .bisect-arrow { color: var(--text-tertiary); font-weight: 700; }
+    .diff-drawer summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--info-text); padding: 4px 0; }
+    .diff-view { margin-top: 8px; border-radius: 8px; background: var(--code-bg); color: var(--code-text); border: 1px solid var(--border-subtle); padding: 12px; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.5; }
     .diff-line { white-space: pre-wrap; overflow-wrap: anywhere; padding: 1px 6px; border-radius: 3px; }
-    .diff-add { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
-    .diff-del { background: rgba(248, 113, 113, 0.18); color: #fca5a5; }
-    .diff-meta { color: #93c5fd; font-weight: 600; }
-    .timeline { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+    .diff-add { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .diff-del { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+    .diff-meta { color: #7dd3fc; font-weight: 600; }
+    .timeline { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
     .tl-item { display: flex; gap: 12px; align-items: flex-start; }
-    .tl-dot { width: 10px; height: 10px; border-radius: 999px; margin-top: 6px; flex-shrink: 0; background: var(--accent); }
-    .dot-ok { background: var(--ok); }
-    .dot-recovery { background: var(--recovery); box-shadow: 0 0 0 4px var(--recovery-soft); }
-    .dot-warn { background: var(--warn); }
-    .tl-body { flex: 1; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .tl-dot { width: 9px; height: 9px; border-radius: 999px; margin-top: 6px; flex-shrink: 0; background: var(--info-text); }
+    .dot-ok { background: var(--ok-text); }
+    .dot-recovery { background: var(--purple-text); box-shadow: 0 0 0 4px var(--purple-bg); }
+    .dot-warn { background: var(--warn-text); }
+    .tl-body { flex: 1; padding-bottom: 10px; border-bottom: 1px solid var(--border-subtle); }
     .tl-item:last-child .tl-body { border-bottom: none; padding-bottom: 0; }
     .tl-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 12px; }
-    .tl-phase { font-weight: 700; color: var(--text); }
-    .tl-time { color: var(--text-soft); }
-    .tl-msg { font-size: 13.5px; color: var(--text-muted); margin-top: 2px; }
-    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; }
-    @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 720px) { .stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .tl-phase { font-family: ui-monospace, Menlo, monospace; font-weight: 600; color: var(--text-primary); }
+    .tl-time { color: var(--text-tertiary); font-family: ui-monospace, Menlo, monospace; }
+    .tl-msg { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+    @media (max-width: 960px) { .kpi-grid, .split-grid, .compare-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 720px) { .stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); } .split-grid, .compare-grid { grid-template-columns: 1fr; } }
     @media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }`;
 }
 
@@ -461,18 +733,18 @@ function renderReportClientScript(): string {
       const root = document.documentElement;
       const themeBtn = document.getElementById("theme-toggle");
       const savedTheme = localStorage.getItem("nightshift-theme");
-      if (savedTheme === "dark") {
-        root.setAttribute("data-theme", "dark");
+      if (savedTheme === "light") {
+        root.setAttribute("data-theme", "light");
       }
       if (themeBtn) {
         const updateLabel = () => {
-          themeBtn.textContent = root.getAttribute("data-theme") === "dark" ? "Morning Light" : "Night Dark";
+          themeBtn.textContent = root.getAttribute("data-theme") === "light" ? "Obsidian Dark" : "Morning Paper";
         };
         updateLabel();
         themeBtn.addEventListener("click", () => {
-          const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-          if (next === "dark") {
-            root.setAttribute("data-theme", "dark");
+          const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+          if (next === "light") {
+            root.setAttribute("data-theme", "light");
           } else {
             root.removeAttribute("data-theme");
           }
@@ -510,9 +782,9 @@ function renderReportClientScript(): string {
 }
 
 function buildHtmlDocument(input: MorningReportInput, stats: ReportMetrics): string {
-  const { shift, tasks, events, executiveSummary, sonarGate } = input;
+  const { shift, tasks, events, executiveSummary, sonarGate, learnedLessons = [] } = input;
   const sonarPill = sonarGate
-    ? `<span class="meta-pill sonar-ok">SonarCloud Gate: ${escapeHtml(sonarGate.qualityGateStatus)} (${sonarGate.bugs}B / ${sonarGate.vulnerabilities}V / ${sonarGate.codeSmells}S)</span>`
+    ? `<span class="meta-pill sonar-ok"><span class="live-dot"></span>SonarCloud Gate: ${escapeHtml(sonarGate.qualityGateStatus)} (${sonarGate.bugs}B · ${sonarGate.vulnerabilities}V · ${sonarGate.codeSmells}S)</span>`
     : `<span class="meta-pill">Sonar Checks: Local Static</span>`;
 
   const decisionsHtml =
@@ -552,15 +824,22 @@ function buildHtmlDocument(input: MorningReportInput, stats: ReportMetrics): str
         ${sonarPill}
         <span class="meta-pill">Shift: ${escapeHtml(shift.status)}</span>
         <span class="meta-pill">Started: ${escapeHtml(formatTimestamp(shift.startedAt))}</span>
-        <button type="button" id="theme-toggle" class="btn btn-ghost">Night Dark</button>
+        <button type="button" id="theme-toggle" class="btn btn-ghost">Morning Paper</button>
       </div>
     </header>
 
     <section class="hero">
       <div class="hero-copy">
-        <div class="hero-kicker">Autonomous Overnight Handover · Powered by Omega + Tirion + SonarQube</div>
+        <div class="hero-kicker">Autonomous Overnight Handover · Omega + Tirion + SonarQube</div>
         <h1>${stats.fixedTasks.length} of ${tasks.length} Overnight Issues Verified · <code>main</code> Untouched</h1>
         <p class="hero-summary">${escapeHtml(executiveSummary)}</p>
+        <div class="arch-strip">
+          <span class="arch-chip">1. Scout Probes</span><span class="arch-arrow">→</span>
+          <span class="arch-chip">2. git bisect Detective</span><span class="arch-arrow">→</span>
+          <span class="arch-chip">3. Omega Memory</span><span class="arch-arrow">→</span>
+          <span class="arch-chip">4. Tirion Surgeon</span><span class="arch-arrow">→</span>
+          <span class="arch-chip">5. Gatekeeper &amp; Draft PR</span>
+        </div>
       </div>
       <div class="hero-gauge">
         ${renderProgressRing(stats.completionPercent)}
@@ -574,30 +853,35 @@ function buildHtmlDocument(input: MorningReportInput, stats: ReportMetrics): str
     <section class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-label">API Regressions</div>
-        <div class="kpi-value val-ok">${stats.regressionsTotal} → ${Math.max(0, stats.regressionsTotal - stats.regressionsFixed)}</div>
-        <div class="kpi-sub">${stats.regressionsFixed} root-caused via <code>git bisect</code> &amp; patched</div>
+        <div class="kpi-value c-ok">${stats.regressionsTotal} → ${Math.max(0, stats.regressionsTotal - stats.regressionsFixed)}</div>
+        <div class="kpi-sub">${stats.regressionsFixed} root-caused via <code>git bisect</code></div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Sonar Issues</div>
-        <div class="kpi-value">${stats.sonarTotal} → ${Math.max(0, stats.sonarTotal - stats.sonarFixed)}</div>
+        <div class="kpi-label">Sonar &amp; Security</div>
+        <div class="kpi-value c-cyan">${stats.sonarTotal} → ${Math.max(0, stats.sonarTotal - stats.sonarFixed)}</div>
         <div class="kpi-sub">${sonarGate ? `Main Quality Gate: ${escapeHtml(sonarGate.qualityGateStatus)}` : "Static ReDoS & quality gate"}</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Crash Recoveries</div>
-        <div class="kpi-value val-recovery">${shift.crashRecoveries}</div>
-        <div class="kpi-sub">Pull-the-plug checkpoints resumed cleanly</div>
+        <div class="kpi-label">Tirion Token Efficiency</div>
+        <div class="kpi-value c-purple">${stats.totalInputTokens.toLocaleString("en-US")}</div>
+        <div class="kpi-sub">${stats.cacheHitPercent}% KV-cached · ${stats.totalToolCalls} tool calls</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Model Resilience</div>
-        <div class="kpi-value">${stats.fallbacksCount} / ${stats.rateLimitsCount}</div>
-        <div class="kpi-sub">NVIDIA fallbacks / 429 cooldowns · ${stats.totalTokens.toLocaleString()} tokens</div>
+        <div class="kpi-label">Resilience &amp; Fallbacks</div>
+        <div class="kpi-value c-amber">${shift.crashRecoveries} / ${stats.fallbacksCount}</div>
+        <div class="kpi-sub">Crash recoveries / NVIDIA model fallbacks</div>
       </div>
+    </section>
+
+    <section class="split-grid">
+      ${renderTokenBreakdownPanel(tasks, stats)}
+      ${renderMemoryLessonsPanel(learnedLessons)}
     </section>
 
     <section class="section">
       <div class="section-head">
         <h2>30-Second Morning Decisions</h2>
-        <span class="meta-pill">${stats.fixedTasks.length} ready to merge</span>
+        <span class="meta-pill">${stats.fixedTasks.length} PRs ready to merge</span>
       </div>
       <ul class="decisions-list">${decisionsHtml}</ul>
     </section>
@@ -612,7 +896,7 @@ function buildHtmlDocument(input: MorningReportInput, stats: ReportMetrics): str
           <button type="button" class="tab-btn" data-filter="human">Needs Review (${stats.needsReviewTasks.length})</button>
         </div>
       </div>
-      ${tasks.map(renderTaskCard).join("")}
+      ${tasks.map((t) => renderTaskCard(t, stats.taskStats.get(t.id))).join("")}
     </section>
 
     <section class="section">
@@ -629,7 +913,7 @@ function buildHtmlDocument(input: MorningReportInput, stats: ReportMetrics): str
 }
 
 function buildMarkdownDocument(input: MorningReportInput, stats: ReportMetrics): string {
-  const { shift, tasks, executiveSummary, sonarGate } = input;
+  const { shift, tasks, executiveSummary, sonarGate, learnedLessons = [] } = input;
   const mdLines: string[] = [
     `# NightShift Surgeon · 06:30 AM Morning Report`,
     ``,
@@ -639,7 +923,9 @@ function buildMarkdownDocument(input: MorningReportInput, stats: ReportMetrics):
     `- **Ended:** ${shift.endedAt ?? "In Progress"}`,
     `- **Crash Recoveries Survived:** ${shift.crashRecoveries}`,
     `- **Tasks Fixed & Verified:** ${stats.fixedTasks.length}/${tasks.length} (Needs Human: ${stats.needsReviewTasks.length})`,
+    `- **Tirion Tokens / Cache Hit:** ${stats.totalInputTokens.toLocaleString("en-US")} input (${stats.cacheHitPercent}% cached) · ${stats.totalToolCalls} tool calls`,
     `- **Model Fallbacks / 429 Cooldowns:** ${stats.fallbacksCount} / ${stats.rateLimitsCount}`,
+    `- **Omega Memory Lessons:** ${learnedLessons.length}`,
     sonarGate
       ? `- **SonarCloud Gate (\`${sonarGate.projectKey}\`):** \`${sonarGate.qualityGateStatus}\` (${sonarGate.bugs} bugs, ${sonarGate.vulnerabilities} vulnerabilities, ${sonarGate.codeSmells} code smells, ${sonarGate.securityHotspots} hotspots)`
       : `- **SonarCloud Gate:** Local static checks`,
@@ -658,12 +944,19 @@ function buildMarkdownDocument(input: MorningReportInput, stats: ReportMetrics):
   ];
 
   for (const t of tasks) {
+    const exec = stats.taskStats.get(t.id);
     mdLines.push(
       `### [${t.status}] ${t.title}`,
       `- **ID:** \`${t.id}\` | **Target:** \`${t.targetFile}\` | **Branch:** \`${t.branchName ?? "none"}\``,
       t.culpritCommit
         ? `- **Culprit Commit (\`git bisect\`):** \`${t.culpritCommit.slice(0, 7)}\` — ${t.culpritSubject ?? ""}`
-        : `- **Category:** SonarQube / Code Quality`,
+        : `- **Category:** ${t.kind}`,
+      exec?.tirion
+        ? `- **Tirion Telemetry:** ${exec.tirion.inputTokens.toLocaleString("en-US")} input tokens (${exec.tirion.cachedInputTokens.toLocaleString("en-US")} cached), ${exec.tirion.toolSuccesses}/${exec.tirion.toolCalls} tools, session \`${exec.tirion.sessionId}\``
+        : `- **Tirion Telemetry:** Pending`,
+      exec?.omegaSubagentSessionId
+        ? `- **Omega Subagent Replay:** \`omega subagent replay ${exec.omegaSubagentSessionId}\``
+        : `- **Omega Subagent Replay:** N/A`,
       `- **Before:** ${t.beforeSummary ?? ""}`,
       `- **After:** ${t.afterSummary ?? t.lastError ?? ""}`,
       `- **PR / Artifact:** ${t.prUrl ?? "N/A"}`,

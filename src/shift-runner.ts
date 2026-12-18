@@ -7,6 +7,7 @@ import {
   runAutomatedGitBisect
 } from "./git-bisect.js";
 import { ShiftLogger } from "./logger.js";
+import { NightShiftMemory } from "./memory-store.js";
 import { generateMorningReports } from "./morning-report.js";
 import { fetchSonarCloudGateSummary, runAllProbes } from "./probes.js";
 import { ShiftStateStore, type TaskRecord } from "./state-store.js";
@@ -46,11 +47,12 @@ async function processSingleTask(params: {
   config: NightShiftConfig;
   logger: ShiftLogger;
   store: ShiftStateStore;
+  memory: NightShiftMemory;
   society: ReturnType<typeof createNightShiftSociety>;
   shiftId: string;
   task: TaskRecord;
 }): Promise<void> {
-  const { config, logger, store, society, shiftId } = params;
+  const { config, logger, store, memory, society, shiftId } = params;
   let task = params.task;
 
   logger.log("INFO", "Orchestrator", `Processing task from phase ${task.status}`, {
@@ -94,6 +96,8 @@ async function processSingleTask(params: {
   if (task.status === "BISECTED" || task.status === "TEST_WRITTEN") {
     let feedback: string | undefined;
     const maxAttempts = 2;
+    const recalled = await memory.recallLessons(`${task.title} ${task.targetFile} ${task.kind}`);
+    const learnedLessons = recalled.map((r) => r.content);
 
     for (let attempt = task.attempts + 1; attempt <= maxAttempts; attempt += 1) {
       task = store.checkpointTask(task.id, { attempts: attempt });
@@ -104,7 +108,8 @@ async function processSingleTask(params: {
         shiftId,
         task,
         worktreePath,
-        retryFeedback: feedback
+        retryFeedback: feedback,
+        learnedLessons
       });
 
       if (!surgery.ok) {
@@ -115,7 +120,20 @@ async function processSingleTask(params: {
         continue;
       }
 
-      task = store.checkpointTask(task.id, { status: "PATCHED" });
+      const telemetryMeta = JSON.stringify({
+        omegaSubagentSessionId: surgery.omegaSubagentSessionId,
+        tirionSessionId: surgery.stats?.sessionId ?? null,
+        inputTokens: surgery.stats?.inputTokens ?? 0,
+        outputTokens: surgery.stats?.outputTokens ?? 0,
+        cachedInputTokens: surgery.stats?.cachedInputTokens ?? 0,
+        toolCalls: surgery.stats?.toolCalls ?? 0,
+        modelUsed: surgery.modelUsed
+      });
+
+      task = store.checkpointTask(task.id, {
+        status: "PATCHED",
+        sourceMetadata: telemetryMeta
+      });
       const verification = await verifyAndStageTask(config, task, worktreePath);
 
       if (verification.passed) {
@@ -126,6 +144,13 @@ async function processSingleTask(params: {
           prUrl: verification.prUrl ?? `local-branch://${branchName}`,
           lastError: null
         });
+        await memory.recordLesson({
+          kind: "procedural",
+          taskId: task.id,
+          targetFile: task.targetFile,
+          content: `Resolved ${task.kind} in ${verification.changedFiles.join(", ")} using ${surgery.modelUsed} (${surgery.stats?.toolCalls ?? 0} tool calls).`,
+          tags: [task.kind, "verified"]
+        });
         logger.log("INFO", "Gatekeeper", `Task verified and staged`, {
           taskId: task.id,
           branchName,
@@ -135,6 +160,13 @@ async function processSingleTask(params: {
       }
 
       feedback = verification.failureReason;
+      await memory.recordLesson({
+        kind: "episodic",
+        taskId: task.id,
+        targetFile: task.targetFile,
+        content: `Verification rejected attempt ${attempt}: ${(feedback ?? "").slice(0, 200)}`,
+        tags: [task.kind, "verification-failure"]
+      });
       logger.log("WARN", "Gatekeeper", `Verification failed; preparing retry`, {
         taskId: task.id,
         attempt,
@@ -184,7 +216,7 @@ async function runScoutSweep(params: {
   shiftId: string;
 }): Promise<number> {
   const { config, logger, store, shiftId } = params;
-  const probes = await runAllProbes(config.targetRepoDir);
+  const probes = await runAllProbes(config.targetRepoDir, config);
   let queuedNew = 0;
 
   for (const probe of probes) {
@@ -198,7 +230,8 @@ async function runScoutSweep(params: {
           title: probe.title,
           probeId: probe.probeId,
           targetFile: probe.targetFile,
-          beforeSummary: probe.summary
+          beforeSummary: probe.summary,
+          sourceMetadata: probe.sourceMetadata
         });
         queuedNew += 1;
       }
@@ -217,6 +250,7 @@ async function runScoutSweep(params: {
 async function writeReports(params: {
   config: NightShiftConfig;
   store: ShiftStateStore;
+  memory: NightShiftMemory;
   society: ReturnType<typeof createNightShiftSociety>;
   shiftId: string;
   logger: ShiftLogger;
@@ -228,6 +262,7 @@ async function writeReports(params: {
   const tasks = params.store.listTasks(params.shiftId);
   const telemetry = params.store.listModelTelemetry(params.shiftId);
   const events = params.store.listEvents(params.shiftId);
+  const memoryRecords = await params.memory.listLessons();
   const executiveSummary = await params.society.synthesizeMorningExecutiveNote(
     params.shiftId,
     tasks,
@@ -239,17 +274,20 @@ async function writeReports(params: {
     projectKey: params.config.sonarProjectKey
   });
   const { htmlPath, mdPath } = generateMorningReports({
+    rootDir: params.config.rootDir,
     runsDir: params.config.runsDir,
     shift,
     tasks,
     telemetry,
     events,
     executiveSummary,
-    sonarGate
+    sonarGate,
+    learnedLessons: memoryRecords.map((r) => r.content)
   });
   params.logger.log("INFO", "Briefer", `Generated 06:30 AM Morning Report`, {
     htmlPath: path.basename(htmlPath),
-    mdPath: path.basename(mdPath)
+    mdPath: path.basename(mdPath),
+    memoryLessons: memoryRecords.length
   });
 }
 
@@ -258,6 +296,7 @@ async function main(): Promise<void> {
   const config = loadConfig();
   const logger = new ShiftLogger(config.runsDir);
   const store = new ShiftStateStore(config.runsDir);
+  const memory = new NightShiftMemory(config.runsDir, config.targetRepoDir);
 
   try {
     if (args.command === "status") {
@@ -273,7 +312,7 @@ async function main(): Promise<void> {
         return;
       }
       const society = createNightShiftSociety({ config, logger, store, shiftId: latestShift.id });
-      await writeReports({ config, store, society, shiftId: latestShift.id, logger });
+      await writeReports({ config, store, memory, society, shiftId: latestShift.id, logger });
       return;
     }
 
@@ -301,11 +340,11 @@ async function main(): Promise<void> {
         if (args.maxTasks && processedCount >= args.maxTasks) {
           break;
         }
-        await processSingleTask({ config, logger, store, society, shiftId: shift.id, task });
+        await processSingleTask({ config, logger, store, memory, society, shiftId: shift.id, task });
         processedCount += 1;
       }
 
-      await writeReports({ config, store, society, shiftId: shift.id, logger });
+      await writeReports({ config, store, memory, society, shiftId: shift.id, logger });
 
       if (args.command === "once" || args.command === "resume") {
         break;
@@ -320,7 +359,7 @@ async function main(): Promise<void> {
 
     if (args.command === "start" || store.listResumableTasks(shift.id).length === 0) {
       store.completeShift(shift.id);
-      await writeReports({ config, store, society, shiftId: shift.id, logger });
+      await writeReports({ config, store, memory, society, shiftId: shift.id, logger });
     }
   } finally {
     store.close();

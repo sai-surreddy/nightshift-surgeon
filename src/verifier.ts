@@ -21,7 +21,7 @@ export interface VerificationResult {
   readonly prUrl?: string;
 }
 
-const ALLOWED_PATH_PREFIXES = ["src/", "tests/", "README.md"];
+const ALLOWED_PATH_PREFIXES = ["src/", "tests/", "docs/", "README.md"];
 
 function isAllowedTargetPath(filePath: string): boolean {
   const normalized = filePath.replace(/\\/g, "/");
@@ -71,7 +71,15 @@ async function openDraftPullRequest(
     const basicAuth = Buffer.from(`x-access-token:${config.githubToken}`).toString("base64");
     await execFileAsync(
       "git",
-      ["-c", `http.https://github.com/.extraheader=AUTHORIZATION: basic ${basicAuth}`, "push", "-u", "origin", task.branchName],
+      [
+        "-c",
+        `http.https://github.com/.extraheader=AUTHORIZATION: basic ${basicAuth}`,
+        "push",
+        "--force-with-lease",
+        "-u",
+        "origin",
+        task.branchName
+      ],
       { cwd: worktreePath }
     );
     const prEndpoint = `https://api.github.com/repos/${config.githubOwner}/${config.githubRepo}/pulls`;

@@ -19,6 +19,18 @@ export interface TirionSurgeryInput {
   readonly task: TaskRecord;
   readonly worktreePath: string;
   readonly retryFeedback?: string;
+  readonly learnedLessons?: readonly string[];
+}
+
+export interface TirionResultStats {
+  readonly sessionId: string;
+  readonly inputTokens: number;
+  readonly outputTokens: number;
+  readonly cachedInputTokens: number;
+  readonly toolCalls: number;
+  readonly toolSuccesses: number;
+  readonly modelSteps: number;
+  readonly finalText: string;
 }
 
 export interface TirionSurgeryOutcome {
@@ -26,10 +38,15 @@ export interface TirionSurgeryOutcome {
   readonly modelUsed: string;
   readonly omegaSubagentSessionId: string;
   readonly resultSummary: string;
+  readonly stats?: TirionResultStats;
   readonly error?: string;
 }
 
-function buildSurgeryPrompt(task: TaskRecord, retryFeedback?: string): string {
+function buildSurgeryPrompt(
+  task: TaskRecord,
+  retryFeedback?: string,
+  learnedLessons?: readonly string[]
+): string {
   const parts: string[] = [
     `You are NightShift Surgeon operating autonomously inside an isolated git worktree.`,
     `Task ID: ${task.id}`,
@@ -46,6 +63,12 @@ function buildSurgeryPrompt(task: TaskRecord, retryFeedback?: string): string {
     );
   }
 
+  if (learnedLessons && learnedLessons.length > 0) {
+    parts.push(
+      `Relevant lessons recalled from @future-agi/omega-memory:\n${learnedLessons.map((l) => `- ${l}`).join("\n")}`
+    );
+  }
+
   if (retryFeedback) {
     parts.push(`Previous verification attempt failed with:\n${retryFeedback}\nFix the root cause cleanly.`);
   }
@@ -53,28 +76,44 @@ function buildSurgeryPrompt(task: TaskRecord, retryFeedback?: string): string {
   parts.push(
     `Instructions:`,
     `1. Inspect ${task.targetFile} and existing tests in tests/.`,
-    `2. Add or update a unit/integration test in tests/ that explicitly reproduces and guards against this issue.`,
+    `2. Add or update a unit/integration test in tests/ (or update README.md if Kind is docs) to reproduce and verify this task.`,
     `3. Apply the minimal, clean TypeScript fix in src/ so all tests pass and SonarQube rules are satisfied (no nested-quantifier ReDoS regexes, shallow nesting, no unused variables, zero hardcoded secrets).`,
     `4. Run \`node --test tests/*.test.ts\` in this workspace to confirm every test passes before finishing.`,
-    `5. Do NOT run git commit or git push, and do NOT touch files outside src/ and tests/.`
+    `5. Do NOT run git commit or git push, and do NOT touch files outside src/, tests/, docs/, or README.md.`
   );
 
   return parts.join("\n\n");
 }
 
-function readTirionResultSummary(resultFile: string, fallbackStdout: string): string {
-  if (existsSync(resultFile)) {
-    try {
-      const parsed = JSON.parse(readFileSync(resultFile, "utf8")) as Record<string, unknown>;
-      const finalMsg = parsed.final_message ?? parsed.last_message ?? parsed.summary;
-      if (typeof finalMsg === "string" && finalMsg.trim()) {
-        return finalMsg.trim().slice(0, 1500);
-      }
-    } catch {
-      // Fall back to stdout preview
-    }
+/** Parse exact token, cache-hit, and tool-call metrics from a Tirion `--result-file` JSON. */
+export function parseTirionResultFile(resultFile: string, fallbackStdout = ""): TirionResultStats | undefined {
+  if (!existsSync(resultFile)) {
+    return undefined;
   }
-  return fallbackStdout.trim().slice(0, 1500) || "Tirion completed surgery";
+  try {
+    const parsed = JSON.parse(readFileSync(resultFile, "utf8")) as Record<string, unknown>;
+    const usage = (parsed.usage ?? {}) as Record<string, unknown>;
+    const turn = (usage.turn ?? {}) as Record<string, unknown>;
+    const tools = (parsed.tools ?? {}) as Record<string, unknown>;
+    const rawText = parsed.final_text ?? parsed.final_message ?? parsed.last_message ?? parsed.summary;
+    const finalText =
+      typeof rawText === "string" && rawText.trim()
+        ? rawText.trim().slice(0, 1500)
+        : fallbackStdout.trim().slice(0, 1500) || "Tirion completed surgery";
+
+    return {
+      sessionId: typeof parsed.session_id === "string" ? parsed.session_id : "unknown",
+      inputTokens: Number(turn.input_tokens ?? 0),
+      outputTokens: Number(turn.output_tokens ?? 0),
+      cachedInputTokens: Number(turn.cached_input_tokens ?? 0),
+      toolCalls: Number(tools.calls ?? 0),
+      toolSuccesses: Number(tools.successes ?? 0),
+      modelSteps: Number(parsed.model_steps ?? 0),
+      finalText
+    };
+  } catch {
+    return undefined;
+  }
 }
 
 /**
@@ -83,7 +122,7 @@ function readTirionResultSummary(resultFile: string, fallbackStdout: string): st
  * with automatic fallback across the verified NVIDIA model chain.
  */
 export async function runTirionSurgeon(input: TirionSurgeryInput): Promise<TirionSurgeryOutcome> {
-  const { config, logger, store, shiftId, task, worktreePath, retryFeedback } = input;
+  const { config, logger, store, shiftId, task, worktreePath, retryFeedback, learnedLessons } = input;
   const subagentStorePath = path.join(config.rootDir, ".omega", "subagent-sessions.json");
   mkdirSync(path.dirname(subagentStorePath), { recursive: true });
   mkdirSync(path.join(config.runsDir, "tirion-results"), { recursive: true });
@@ -94,7 +133,7 @@ export async function runTirionSurgeon(input: TirionSurgeryInput): Promise<Tirio
   });
 
   const modelCandidates = [...new Set([config.primaryModel, ...config.backupModels, config.fastModel])];
-  const prompt = buildSurgeryPrompt(task, retryFeedback);
+  const prompt = buildSurgeryPrompt(task, retryFeedback, learnedLessons);
 
   try {
     for (let idx = 0; idx < modelCandidates.length; idx += 1) {
@@ -162,7 +201,8 @@ export async function runTirionSurgeon(input: TirionSurgeryInput): Promise<Tirio
       const latencyMs = Date.now() - started;
 
       if (settled.status === "succeeded" && settled.result?.exitCode === 0) {
-        const summary = readTirionResultSummary(resultFile, settled.result.stdout);
+        const stats = parseTirionResultFile(resultFile, settled.result.stdout);
+        const totalTokens = stats ? stats.inputTokens + stats.outputTokens : 0;
         store.recordModelTelemetry({
           shiftId,
           taskId: task.id,
@@ -170,19 +210,24 @@ export async function runTirionSurgeon(input: TirionSurgeryInput): Promise<Tirio
           model,
           latencyMs,
           status: "OK",
-          note: `Omega subagent session ${settled.id}`
+          tokensUsed: totalTokens,
+          note: `Omega subagent ${settled.id} | Tirion ${stats?.sessionId ?? "n/a"} | cached ${stats?.cachedInputTokens ?? 0}`
         });
         logger.log("INFO", "TirionSurgeon", `Tirion surgery succeeded`, {
           taskId: task.id,
           model,
           omegaSubagentSessionId: settled.id,
+          tirionSessionId: stats?.sessionId,
+          tokens: totalTokens,
+          cachedTokens: stats?.cachedInputTokens ?? 0,
           durationMs: latencyMs
         });
         return {
           ok: true,
           modelUsed: model,
           omegaSubagentSessionId: settled.id,
-          resultSummary: summary
+          resultSummary: stats?.finalText ?? (settled.result.stdout.trim().slice(0, 1500) || "Tirion completed surgery"),
+          stats
         };
       }
 

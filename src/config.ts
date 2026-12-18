@@ -21,6 +21,7 @@ export interface NightShiftConfig {
   readonly sonarToken?: string;
   readonly sonarOrg?: string;
   readonly sonarProjectKey?: string;
+  readonly targetSonarProjectKey?: string;
 }
 
 const DEFAULT_TIRION_EXE = path.join(
@@ -97,6 +98,7 @@ export function loadConfig(rootDir = process.cwd()): NightShiftConfig {
     sonarHostUrl: process.env.SONAR_HOST_URL || undefined,
     sonarToken: process.env.SONAR_TOKEN || undefined,
     sonarOrg: process.env.SONAR_ORG || undefined,
-    sonarProjectKey: process.env.SONAR_PROJECT_KEY || undefined
+    sonarProjectKey: process.env.SONAR_PROJECT_KEY || undefined,
+    targetSonarProjectKey: process.env.TARGET_SONAR_PROJECT_KEY || undefined
   };
 }

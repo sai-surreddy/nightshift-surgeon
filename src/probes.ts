@@ -1,14 +1,20 @@
-import { spawn, type ChildProcess } from "node:child_process";
+import { execFile, spawn, type ChildProcess } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
+import { promisify } from "node:util";
+import type { NightShiftConfig } from "./config.js";
+import type { TaskKind } from "./state-store.js";
+
+const execFileAsync = promisify(execFile);
 
 export interface ProbeCheckResult {
   readonly probeId: string;
-  readonly kind: "regression" | "sonar" | "docs";
+  readonly kind: TaskKind;
   readonly title: string;
   readonly targetFile: string;
   readonly passed: boolean;
   readonly summary: string;
+  readonly sourceMetadata?: string;
 }
 
 interface HttpProbeCase {
@@ -54,7 +60,6 @@ const HTTP_PROBES: readonly HttpProbeCase[] = [
       if (status !== 200) {
         return `Expected HTTP 200, got ${status}`;
       }
-      // 1999 * 825 / 10000 = 164.9175 -> should round to 165, total = 2164
       if (Number(body.taxCents) !== 165 || Number(body.totalCents) !== 2164) {
         return `Expected taxCents=165 totalCents=2164, got taxCents=${body.taxCents} totalCents=${body.totalCents}`;
       }
@@ -104,6 +109,9 @@ async function startTargetServer(repoDir: string): Promise<{ port: number; proc:
 
 /** Run live HTTP probes against a booted target server instance. */
 export async function runLiveHttpProbes(repoDir: string, probeIdFilter?: string): Promise<ProbeCheckResult[]> {
+  if (!existsSync(path.join(repoDir, "src", "server.ts"))) {
+    return [];
+  }
   const selected = probeIdFilter ? HTTP_PROBES.filter((p) => p.probeId === probeIdFilter) : HTTP_PROBES;
   if (selected.length === 0) {
     return [];
@@ -148,30 +156,213 @@ export function runStaticQualityProbes(repoDir: string, probeIdFilter?: string):
     const content = readFileSync(path.join(srcDir, file), "utf8");
     const redosMatch = content.includes("([a-f0-9]+)+") || content.includes("([a-zA-Z0-9]+)+");
     const probeId = `sonar-redos-${file.replace(/\.ts$/, "")}`;
-    if (!probeIdFilter || probeIdFilter === probeId || file === "webhook.ts") {
-      if (file === "webhook.ts" || redosMatch) {
-        results.push({
-          probeId,
-          kind: "sonar",
-          title: `Eliminate catastrophic backtracking regex (ReDoS) in src/${file}`,
-          targetFile: `src/${file}`,
-          passed: !redosMatch,
-          summary: redosMatch
-            ? `Nested quantifier regex detected in src/${file} (Sonar security hotspot S5852)`
-            : `No nested quantifier regexes in src/${file}`
-        });
-      }
+    const shouldInclude = !probeIdFilter || probeIdFilter === probeId;
+    if (shouldInclude && (file === "webhook.ts" || redosMatch)) {
+      results.push({
+        probeId,
+        kind: "sonar",
+        title: `Eliminate catastrophic backtracking regex (ReDoS) in src/${file}`,
+        targetFile: `src/${file}`,
+        passed: !redosMatch,
+        summary: redosMatch
+          ? `Nested quantifier regex detected in src/${file} (Sonar security hotspot S5852)`
+          : `No nested quantifier regexes in src/${file}`
+      });
     }
   }
 
-  if (probeIdFilter) {
-    return results.filter((r) => r.probeId === probeIdFilter);
-  }
   return results;
 }
 
-/** Execute any probe (live HTTP regression or static Sonar quality probe). */
+/** Universal Scanner A: Detect failing unit tests in any Node/TS repo. */
+export async function runUniversalTestProbe(repoDir: string): Promise<ProbeCheckResult[]> {
+  const testsDir = path.join(repoDir, "tests");
+  if (!existsSync(testsDir)) {
+    return [];
+  }
+  try {
+    await execFileAsync(process.execPath, ["--test", "tests/*.test.ts"], {
+      cwd: repoDir,
+      timeout: 30_000
+    });
+    return [];
+  } catch (error) {
+    const err = error as { stdout?: string; stderr?: string; message?: string };
+    const snippet = `${err.stdout ?? ""}\n${err.stderr ?? ""}`.trim().slice(0, 450);
+    return [
+      {
+        probeId: "test-suite-failure",
+        kind: "test_failure",
+        title: "Repair failing target repository unit tests",
+        targetFile: "tests/",
+        passed: false,
+        summary: snippet || err.message || "Unit test run failed"
+      }
+    ];
+  }
+}
+
+function extractApiRoutes(serverSource: string): string[] {
+  const routes: string[] = [];
+  for (const line of serverSource.split(/\r?\n/)) {
+    const marker = 'url === "/api/';
+    const idx = line.indexOf(marker);
+    if (idx === -1) {
+      continue;
+    }
+    const start = idx + 'url === "'.length;
+    const end = line.indexOf('"', start);
+    if (end > start) {
+      routes.push(line.slice(start, end));
+    }
+  }
+  return [...new Set(routes)];
+}
+
+/** Universal Scanner B: Detect undocumented HTTP API endpoints in README.md. */
+export function runDocsDriftProbes(repoDir: string): ProbeCheckResult[] {
+  const serverPath = path.join(repoDir, "src", "server.ts");
+  const readmePath = path.join(repoDir, "README.md");
+  if (!existsSync(serverPath) || !existsSync(readmePath)) {
+    return [];
+  }
+  const serverCode = readFileSync(serverPath, "utf8");
+  const readme = readFileSync(readmePath, "utf8");
+  const missing = extractApiRoutes(serverCode).filter((route) => !readme.includes(route));
+  if (missing.length === 0) {
+    return [];
+  }
+  return [
+    {
+      probeId: "docs-readme-drift",
+      kind: "docs",
+      title: `Sync undocumented API routes in README.md (${missing.join(", ")})`,
+      targetFile: "README.md",
+      passed: false,
+      summary: `Routes implemented in src/server.ts but missing from README.md: ${missing.join(", ")}`
+    }
+  ];
+}
+
+/** Universal Scanner C: Pull open GitHub issues tagged `nightshift` or `bug`. */
+export async function runGitHubIssuesProbes(config?: NightShiftConfig): Promise<ProbeCheckResult[]> {
+  if (!config?.githubOwner || !config.githubRepo) {
+    return [];
+  }
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "nightshift-surgeon"
+  };
+  if (config.githubToken) {
+    headers.Authorization = `Bearer ${config.githubToken}`;
+  }
+  try {
+    const res = await fetch(
+      `https://api.github.com/repos/${config.githubOwner}/${config.githubRepo}/issues?state=open&per_page=10`,
+      { headers }
+    );
+    if (!res.ok) {
+      return [];
+    }
+    const items = (await res.json()) as Array<{
+      number: number;
+      title: string;
+      body?: string | null;
+      pull_request?: unknown;
+      labels?: Array<{ name?: string }>;
+      html_url: string;
+    }>;
+    const eligible = items.filter((item) => {
+      if (item.pull_request) {
+        return false;
+      }
+      const names = (item.labels ?? []).map((l) => (l.name ?? "").toLowerCase());
+      return names.includes("nightshift") || names.includes("bug") || names.length === 0;
+    });
+    return eligible.slice(0, 3).map((issue) => ({
+      probeId: `gh-issue-${issue.number}`,
+      kind: "github_issue",
+      title: `GitHub #${issue.number}: ${issue.title}`,
+      targetFile: "src/",
+      passed: false,
+      summary: (issue.body ?? issue.title).trim().slice(0, 400),
+      sourceMetadata: JSON.stringify({ issueNumber: issue.number, url: issue.html_url })
+    }));
+  } catch {
+    return [];
+  }
+}
+
+/** Universal Scanner D: Fetch open SonarCloud issues for a SonarCloud-monitored target project. */
+export async function runSonarTargetIssuesProbes(config?: NightShiftConfig): Promise<ProbeCheckResult[]> {
+  if (!config?.targetSonarProjectKey) {
+    return [];
+  }
+  let host = config.sonarHostUrl ?? "https://sonarcloud.io";
+  while (host.endsWith("/")) {
+    host = host.slice(0, -1);
+  }
+  const headers: Record<string, string> = {};
+  if (config.sonarToken) {
+    headers.Authorization = `Basic ${Buffer.from(`${config.sonarToken}:`).toString("base64")}`;
+  }
+  try {
+    const res = await fetch(
+      `${host}/api/issues/search?componentKeys=${encodeURIComponent(config.targetSonarProjectKey)}&resolved=false&ps=5`,
+      { headers }
+    );
+    if (!res.ok) {
+      return [];
+    }
+    const data = (await res.json()) as {
+      issues?: Array<{ key: string; severity: string; type: string; component: string; line?: number; message: string }>;
+    };
+    return (data.issues ?? []).map((iss) => {
+      const colonIdx = iss.component.indexOf(":");
+      const file = colonIdx >= 0 ? iss.component.slice(colonIdx + 1) : iss.component;
+      return {
+        probeId: `sonar-cloud-${iss.key}`,
+        kind: "sonar",
+        title: `[Sonar ${iss.severity}] ${iss.message}`,
+        targetFile: file,
+        passed: false,
+        summary: `${iss.type} in ${file}${iss.line ? `:${iss.line}` : ""} — ${iss.message}`,
+        sourceMetadata: JSON.stringify({ sonarKey: iss.key, severity: iss.severity, type: iss.type })
+      };
+    });
+  } catch {
+    return [];
+  }
+}
+
+/** Execute any probe by ID during `git bisect` or Gatekeeper re-verification. */
 export async function runProbeById(repoDir: string, probeId: string): Promise<ProbeCheckResult> {
+  if (probeId === "test-suite-failure") {
+    const res = await runUniversalTestProbe(repoDir);
+    return (
+      res[0] ?? {
+        probeId,
+        kind: "test_failure",
+        title: "Repair failing target repository unit tests",
+        targetFile: "tests/",
+        passed: true,
+        summary: "All unit tests passed"
+      }
+    );
+  }
+  if (probeId === "docs-readme-drift") {
+    const res = runDocsDriftProbes(repoDir);
+    return (
+      res[0] ?? {
+        probeId,
+        kind: "docs",
+        title: "Sync README.md API routes",
+        targetFile: "README.md",
+        passed: true,
+        summary: "README.md documents all API routes"
+      }
+    );
+  }
   if (probeId.startsWith("sonar-")) {
     const found = runStaticQualityProbes(repoDir, probeId);
     if (found.length > 0) {
@@ -183,9 +374,21 @@ export async function runProbeById(repoDir: string, probeId: string): Promise<Pr
       title: probeId,
       targetFile: "src/",
       passed: true,
-      summary: "No matching quality violation found"
+      summary: "No matching static quality violation found"
     };
   }
+  if (probeId.startsWith("gh-issue-")) {
+    const testRes = await runUniversalTestProbe(repoDir);
+    return {
+      probeId,
+      kind: "github_issue",
+      title: probeId,
+      targetFile: "src/",
+      passed: testRes.length === 0,
+      summary: testRes.length === 0 ? "Target test suite passed" : testRes[0].summary
+    };
+  }
+
   const httpResults = await runLiveHttpProbes(repoDir, probeId);
   if (httpResults.length === 0) {
     throw new Error(`Unknown probeId: ${probeId}`);
@@ -193,11 +396,17 @@ export async function runProbeById(repoDir: string, probeId: string): Promise<Pr
   return httpResults[0];
 }
 
-/** Run all Scout probes across the target repository. */
-export async function runAllProbes(repoDir: string): Promise<ProbeCheckResult[]> {
-  const http = await runLiveHttpProbes(repoDir);
+/** Run all local + universal Scout probes across the target repository. */
+export async function runAllProbes(repoDir: string, config?: NightShiftConfig): Promise<ProbeCheckResult[]> {
+  const [http, universalTests, ghIssues, sonarCloudIssues] = await Promise.all([
+    runLiveHttpProbes(repoDir),
+    runUniversalTestProbe(repoDir),
+    runGitHubIssuesProbes(config),
+    runSonarTargetIssuesProbes(config)
+  ]);
   const quality = runStaticQualityProbes(repoDir);
-  return [...http, ...quality];
+  const docs = runDocsDriftProbes(repoDir);
+  return [...http, ...quality, ...universalTests, ...docs, ...ghIssues, ...sonarCloudIssues];
 }
 
 export interface SonarCloudGateSummary {

@@ -1,12 +1,14 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { ensureTaskWorktree, getWorktreeDiff, resetWorktreeChanges, runAutomatedGitBisect } from "../src/git-bisect.js";
 import { redactSecrets } from "../src/logger.js";
+import { NightShiftMemory } from "../src/memory-store.js";
 import { generateMorningReports } from "../src/morning-report.js";
-import { runAllProbes } from "../src/probes.js";
+import { runAllProbes, runDocsDriftProbes } from "../src/probes.js";
 import { ShiftStateStore } from "../src/state-store.js";
+import { parseTirionResultFile } from "../src/tirion-surgeon.js";
 
 const tempDirs: string[] = [];
 
@@ -153,5 +155,57 @@ describe("NightShift Surgeon core guarantees", () => {
       execFileSync("git", ["worktree", "remove", "--force", worktreePath], { cwd: targetRepo });
       execFileSync("git", ["branch", "-D", "nightshift/test-diff-path"], { cwd: targetRepo });
     }
+  });
+
+  it("persists and recalls repair lessons with @future-agi/omega-memory", async () => {
+    const dir = createTempDir("nightshift-mem-");
+    const mem = new NightShiftMemory(dir, "pulsepay-target");
+    await mem.recordLesson({
+      kind: "procedural",
+      taskId: "sonar-redos-webhook",
+      targetFile: "src/webhook.ts",
+      content: "Avoid nested quantifiers like ([a-f0-9]+)+ to pass Sonar S5852.",
+      tags: ["sonar", "redos"]
+    });
+    const recalled = await mem.recallLessons("webhook redos Sonar");
+    expect(recalled.length).toBeGreaterThanOrEqual(1);
+    expect(recalled[0].content).toContain("Sonar S5852");
+  });
+
+  it("detects undocumented API routes via universal docs-drift scanner", () => {
+    const dir = createTempDir("nightshift-docs-");
+    const { mkdirSync } = require("node:fs") as typeof import("node:fs");
+    mkdirSync(path.join(dir, "src"), { recursive: true });
+    writeFileSync(
+      path.join(dir, "src", "server.ts"),
+      'if (req.method === "POST" && url === "/api/refunds/create") {}',
+      "utf8"
+    );
+    writeFileSync(path.join(dir, "README.md"), "# Demo\n- GET /health\n", "utf8");
+    const drift = runDocsDriftProbes(dir);
+    expect(drift).toHaveLength(1);
+    expect(drift[0].kind).toBe("docs");
+    expect(drift[0].title).toContain("/api/refunds/create");
+  });
+
+  it("parses input, cached, and tool telemetry from Tirion result JSON", () => {
+    const dir = createTempDir("nightshift-tirion-");
+    const file = path.join(dir, "result.json");
+    writeFileSync(
+      file,
+      JSON.stringify({
+        session_id: "sess_abc123",
+        model_steps: 4,
+        final_text: "Patched cleanly.",
+        tools: { calls: 5, successes: 5 },
+        usage: { turn: { input_tokens: 10000, cached_input_tokens: 8000, output_tokens: 500 } }
+      }),
+      "utf8"
+    );
+    const stats = parseTirionResultFile(file);
+    expect(stats?.sessionId).toBe("sess_abc123");
+    expect(stats?.inputTokens).toBe(10000);
+    expect(stats?.cachedInputTokens).toBe(8000);
+    expect(stats?.toolCalls).toBe(5);
   });
 });

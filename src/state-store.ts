@@ -2,7 +2,7 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-export type TaskKind = "regression" | "sonar" | "docs";
+export type TaskKind = "regression" | "sonar" | "github_issue" | "test_failure" | "docs";
 
 export type TaskStatus =
   | "QUEUED"
@@ -43,6 +43,7 @@ export interface TaskRecord {
   readonly patchDiff: string | null;
   readonly prUrl: string | null;
   readonly lastError: string | null;
+  readonly sourceMetadata: string | null;
   readonly createdAt: string;
   readonly updatedAt: string;
 }
@@ -91,6 +92,14 @@ export class ShiftStateStore {
     this.db = new DatabaseSync(path.join(runsDir, dbFileName));
     this.db.exec("PRAGMA journal_mode = WAL;");
     this.initSchema();
+    this.ensureColumn("tasks", "source_metadata", "TEXT");
+  }
+
+  private ensureColumn(table: string, column: string, definition: string): void {
+    const cols = this.db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>;
+    if (!cols.some((c) => c.name === column)) {
+      this.db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition};`);
+    }
   }
 
   private initSchema(): void {
@@ -124,6 +133,7 @@ export class ShiftStateStore {
         patch_diff TEXT,
         pr_url TEXT,
         last_error TEXT,
+        source_metadata TEXT,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL
       );
@@ -234,6 +244,7 @@ export class ShiftStateStore {
     probeId: string;
     targetFile: string;
     beforeSummary: string;
+    sourceMetadata?: string;
   }): TaskRecord {
     const existing = this.getTask(input.id);
     if (existing) {
@@ -244,8 +255,8 @@ export class ShiftStateStore {
       .prepare(
         `INSERT INTO tasks (
           id, shift_id, kind, title, probe_id, target_file, status,
-          before_summary, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, 'QUEUED', ?, ?, ?)`
+          before_summary, source_metadata, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, 'QUEUED', ?, ?, ?, ?)`
       )
       .run(
         input.id,
@@ -255,6 +266,7 @@ export class ShiftStateStore {
         input.probeId,
         input.targetFile,
         input.beforeSummary,
+        input.sourceMetadata ?? null,
         now,
         now
       );
@@ -281,6 +293,7 @@ export class ShiftStateStore {
       patchDiff: string | null;
       prUrl: string | null;
       lastError: string | null;
+      sourceMetadata: string | null;
     }>
   ): TaskRecord {
     const current = this.getTask(taskId);
@@ -303,6 +316,7 @@ export class ShiftStateStore {
           patch_diff = ?,
           pr_url = ?,
           last_error = ?,
+          source_metadata = ?,
           updated_at = ?
         WHERE id = ?`
       )
@@ -319,6 +333,7 @@ export class ShiftStateStore {
         patch.patchDiff !== undefined ? patch.patchDiff : current.patchDiff,
         patch.prUrl !== undefined ? patch.prUrl : current.prUrl,
         patch.lastError !== undefined ? patch.lastError : current.lastError,
+        patch.sourceMetadata !== undefined ? patch.sourceMetadata : current.sourceMetadata,
         now,
         taskId
       );
@@ -451,6 +466,7 @@ export class ShiftStateStore {
       patchDiff: row.patch_diff ? String(row.patch_diff) : null,
       prUrl: row.pr_url ? String(row.pr_url) : null,
       lastError: row.last_error ? String(row.last_error) : null,
+      sourceMetadata: row.source_metadata ? String(row.source_metadata) : null,
       createdAt: String(row.created_at),
       updatedAt: String(row.updated_at)
     };

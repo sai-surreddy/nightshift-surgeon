@@ -1,11 +1,120 @@
-[2026-12-17T14:20:37.164Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":4}
-[2026-12-17T14:20:37.168Z] [INFO] [Orchestrator] Processing task from phase QUEUED | {"taskId":"reg-promo-flat500-clamp","kind":"regression"}
-[2026-12-17T14:20:37.170Z] [INFO] [Detective] Running automated git bisect | {"taskId":"reg-promo-flat500-clamp","probeId":"reg-promo-flat500-clamp"}
-[2026-12-17T14:20:50.598Z] [INFO] [Detective] Pinpointed culprit commit d46a6c5 | {"taskId":"reg-promo-flat500-clamp","rootCause":"The commit removed the `Math.min(subtotalCents, 500)` clamp that prevented the FLAT500 discount from exceeding the order subtotal, replacing it with an unconditional `return 500`. This causes the discount to exceed the subtotal on small orders (e.g., 300¢ subtotal → 500¢ discount), driving the final amount to zero or negative."}
-[2026-12-17T14:20:50.866Z] [INFO] [TirionSurgeon] Invoking Tirion via Omega SubagentSupervisor | {"taskId":"reg-promo-flat500-clamp","model":"nvidia/nemotron-3-ultra-550b-a55b","worktreePath":"D:\\winterhack\\nightshift-surgeon\\worktrees\\reg-promo-flat500-clamp"}
-[2026-12-17T14:24:35.764Z] [INFO] [TirionSurgeon] Tirion surgery succeeded | {"taskId":"reg-promo-flat500-clamp","model":"nvidia/nemotron-3-ultra-550b-a55b","omegaSubagentSessionId":"subagent_session_64f10d85-fac6-4d2e-962f-d7ca252a39ee","durationMs":224893}
-[2026-12-17T14:24:36.682Z] [WARN] [Gatekeeper] Verification failed; preparing retry | {"taskId":"reg-promo-flat500-clamp","attempt":1,"reason":"Quality checks failed: Nested quantifier regex detected in src/webhook.ts (Sonar security hotspot S5852)"}
-[2026-12-17T14:24:36.849Z] [INFO] [TirionSurgeon] Invoking Tirion via Omega SubagentSupervisor | {"taskId":"reg-promo-flat500-clamp","model":"nvidia/nemotron-3-ultra-550b-a55b","worktreePath":"D:\\winterhack\\nightshift-surgeon\\worktrees\\reg-promo-flat500-clamp"}
-[2026-12-17T14:26:49.275Z] [INFO] [TirionSurgeon] Tirion surgery succeeded | {"taskId":"reg-promo-flat500-clamp","model":"nvidia/nemotron-3-ultra-550b-a55b","omegaSubagentSessionId":"subagent_session_40dea0fd-8b5b-40cf-8043-5d5102929262","durationMs":132421}
-[2026-12-17T14:26:51.453Z] [INFO] [Gatekeeper] Task verified and staged | {"taskId":"reg-promo-flat500-clamp","branchName":"nightshift/reg-promo-flat500-clamp","prUrl":"local-branch://nightshift/reg-promo-flat500-clamp"}
-[2026-12-17T14:28:03.890Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T16:29:06.677Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":4}
+[2026-12-17T16:29:06.681Z] [INFO] [Orchestrator] Processing task from phase QUEUED | {"taskId":"reg-promo-flat500-clamp","kind":"regression"}
+[2026-12-17T16:29:06.684Z] [INFO] [Detective] Running automated git bisect | {"taskId":"reg-promo-flat500-clamp","probeId":"reg-promo-flat500-clamp"}
+[2026-12-17T16:29:10.337Z] [INFO] [Detective] Pinpointed culprit commit d46a6c5 | {"taskId":"reg-promo-flat500-clamp","rootCause":"The commit removed the `Math.min(subtotalCents, 500)` clamp that capped the FLAT500 discount at the order subtotal, causing the flat 500¢ discount to apply even when the subtotal is smaller (e.g., 300¢). This allows the discount to exceed the subtotal, driving the final amount to zero instead of clamping at the order total."}
+[2026-12-17T16:29:10.581Z] [INFO] [TirionSurgeon] Invoking Tirion via Omega SubagentSupervisor | {"taskId":"reg-promo-flat500-clamp","model":"nvidia/nemotron-3-ultra-550b-a55b","worktreePath":"D:\\winterhack\\nightshift-surgeon\\worktrees\\reg-promo-flat500-clamp"}
+[2026-12-17T16:30:17.423Z] [INFO] [TirionSurgeon] Tirion surgery succeeded | {"taskId":"reg-promo-flat500-clamp","model":"nvidia/nemotron-3-ultra-550b-a55b","omegaSubagentSessionId":"subagent_session_76741d9d-f98c-4df7-a388-87ffcbb110b1","durationMs":66840}
+[2026-12-17T16:30:22.713Z] [INFO] [Gatekeeper] Task verified and staged | {"taskId":"reg-promo-flat500-clamp","branchName":"nightshift/reg-promo-flat500-clamp","prUrl":"https://github.com/sai-surreddy/pulsepay-target/pull/2"}
+[2026-12-17T16:30:22.714Z] [INFO] [Orchestrator] Processing task from phase QUEUED | {"taskId":"reg-invoice-tax-rounding","kind":"regression"}
+[2026-12-17T16:30:22.715Z] [INFO] [Detective] Running automated git bisect | {"taskId":"reg-invoice-tax-rounding","probeId":"reg-invoice-tax-rounding"}
+[2026-12-17T16:30:25.663Z] [INFO] [Detective] Pinpointed culprit commit 4c55f6e | {"taskId":"reg-invoice-tax-rounding","rootCause":"The commit replaced `Math.round` with `Math.floor` in the `roundCents` helper, causing fractional-cent tax values to always round down instead of to the nearest cent. This change makes any tax calculation with a fractional component (e.g., 164.5¢) lose one cent versus the prior rounding behavior, matching the observed 1¢ shortfall."}
+[2026-12-17T16:30:25.976Z] [INFO] [TirionSurgeon] Invoking Tirion via Omega SubagentSupervisor | {"taskId":"reg-invoice-tax-rounding","model":"nvidia/nemotron-3-ultra-550b-a55b","worktreePath":"D:\\winterhack\\nightshift-surgeon\\worktrees\\reg-invoice-tax-rounding"}
+[2026-12-17T16:32:01.570Z] [INFO] [TirionSurgeon] Tirion surgery succeeded | {"taskId":"reg-invoice-tax-rounding","model":"nvidia/nemotron-3-ultra-550b-a55b","omegaSubagentSessionId":"subagent_session_ff692cb1-ae5d-43d9-a8d3-95ce486e3944","durationMs":95590}
+[2026-12-17T16:32:06.657Z] [INFO] [Gatekeeper] Task verified and staged | {"taskId":"reg-invoice-tax-rounding","branchName":"nightshift/reg-invoice-tax-rounding","prUrl":"https://github.com/sai-surreddy/pulsepay-target/pull/3"}
+[2026-12-17T16:32:06.659Z] [INFO] [Orchestrator] Processing task from phase QUEUED | {"taskId":"reg-webhook-short-signature-500","kind":"regression"}
+[2026-12-17T16:32:06.660Z] [INFO] [Detective] Running automated git bisect | {"taskId":"reg-webhook-short-signature-500","probeId":"reg-webhook-short-signature-500"}
+[2026-12-17T16:32:11.836Z] [INFO] [Detective] Pinpointed culprit commit 75fff31 | {"taskId":"reg-webhook-short-signature-500","rootCause":"The regex change to `/^([a-f0-9]+)+$/` introduces nested quantifiers that can cause catastrophic backtracking on malformed input, but the critical regression is the removal of the explicit `expected.length !== provided.length` check. Without this length guard, a short hex signature passes the regex but produces a shorter `Buffer` in `provided`, causing `timingSafeEqual` to throw a `RangeError` (HTTP 500) instead of returning `false` (HTTP 401)."}
+[2026-12-17T16:32:12.128Z] [INFO] [TirionSurgeon] Invoking Tirion via Omega SubagentSupervisor | {"taskId":"reg-webhook-short-signature-500","model":"nvidia/nemotron-3-ultra-550b-a55b","worktreePath":"D:\\winterhack\\nightshift-surgeon\\worktrees\\reg-webhook-short-signature-500"}
+[2026-12-17T16:33:14.153Z] [INFO] [TirionSurgeon] Tirion surgery succeeded | {"taskId":"reg-webhook-short-signature-500","model":"nvidia/nemotron-3-ultra-550b-a55b","omegaSubagentSessionId":"subagent_session_5775fce1-0feb-49c8-8e3b-f932e6045521","durationMs":62023}
+[2026-12-17T16:33:19.421Z] [INFO] [Gatekeeper] Task verified and staged | {"taskId":"reg-webhook-short-signature-500","branchName":"nightshift/reg-webhook-short-signature-500","prUrl":"https://github.com/sai-surreddy/pulsepay-target/pull/4"}
+[2026-12-17T16:33:19.423Z] [INFO] [Orchestrator] Processing task from phase QUEUED | {"taskId":"sonar-redos-webhook","kind":"sonar"}
+[2026-12-17T16:33:19.730Z] [INFO] [TirionSurgeon] Invoking Tirion via Omega SubagentSupervisor | {"taskId":"sonar-redos-webhook","model":"nvidia/nemotron-3-ultra-550b-a55b","worktreePath":"D:\\winterhack\\nightshift-surgeon\\worktrees\\sonar-redos-webhook"}
+[2026-12-17T16:34:28.964Z] [INFO] [TirionSurgeon] Tirion surgery succeeded | {"taskId":"sonar-redos-webhook","model":"nvidia/nemotron-3-ultra-550b-a55b","omegaSubagentSessionId":"subagent_session_7bd31763-6afe-4661-b8c1-b45d799cc2b6","durationMs":69232}
+[2026-12-17T16:34:34.219Z] [INFO] [Gatekeeper] Task verified and staged | {"taskId":"sonar-redos-webhook","branchName":"nightshift/sonar-redos-webhook","prUrl":"https://github.com/sai-surreddy/pulsepay-target/pull/5"}
+[2026-12-17T16:34:45.233Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T16:34:45.234Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-17T16:39:45.462Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-17T16:39:56.455Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T16:39:56.457Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-17T16:44:56.727Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-17T16:45:06.220Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T16:45:06.221Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-17T16:50:06.620Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-17T16:50:42.426Z] [WARN] [OmegaDetective] Model fallback triggered | {"from":"nvidia:nvidia/nemotron-3-ultra-550b-a55b","to":"nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b","attempt":1,"reason":"The operation was aborted due to timeout: the model call received nothing for 30000 ms (timeoutMs, the idle limit). To wait longer, pass a larger timeoutMs, or 0 to turn this limit off; totalTimeoutMs, 45000 ms, still bounds the whole call."}
+[2026-12-17T16:51:16.357Z] [WARN] [OmegaDetective] Model fallback triggered | {"from":"nvidia:nvidia/nemotron-3-ultra-550b-a55b","to":"nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b","attempt":1,"reason":"The operation was aborted due to timeout: the model call received nothing for 30000 ms (timeoutMs, the idle limit). To wait longer, pass a larger timeoutMs, or 0 to turn this limit off; totalTimeoutMs, 45000 ms, still bounds the whole call."}
+[2026-12-17T16:51:35.170Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T16:51:35.171Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-17T16:56:35.400Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-17T16:57:12.177Z] [WARN] [OmegaDetective] Model fallback triggered | {"from":"nvidia:nvidia/nemotron-3-ultra-550b-a55b","to":"nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b","attempt":1,"reason":"The operation was aborted due to timeout: the model call received nothing for 30000 ms (timeoutMs, the idle limit). To wait longer, pass a larger timeoutMs, or 0 to turn this limit off; totalTimeoutMs, 45000 ms, still bounds the whole call."}
+[2026-12-17T16:57:59.033Z] [WARN] [OmegaDetective] Model fallback triggered | {"from":"nvidia:nvidia/nemotron-3-ultra-550b-a55b","to":"nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b","attempt":1,"reason":"The operation was aborted due to timeout: the model call received nothing for 30000 ms (timeoutMs, the idle limit). To wait longer, pass a larger timeoutMs, or 0 to turn this limit off; totalTimeoutMs, 45000 ms, still bounds the whole call."}
+[2026-12-17T16:58:43.216Z] [WARN] [OmegaDetective] Model fallback triggered | {"from":"nvidia:nvidia/nemotron-3-ultra-550b-a55b","to":"nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b","attempt":1,"reason":"The operation was aborted due to timeout: the model call received nothing for 30000 ms (timeoutMs, the idle limit). To wait longer, pass a larger timeoutMs, or 0 to turn this limit off; totalTimeoutMs, 45000 ms, still bounds the whole call."}
+[2026-12-17T16:58:51.256Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T16:58:51.257Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-17T16:59:49.298Z] [WARN] [OmegaDetective] Model fallback triggered | {"from":"nvidia:nvidia/nemotron-3-ultra-550b-a55b","to":"nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b","attempt":1,"reason":"The operation was aborted due to timeout: the model call received nothing for 30000 ms (timeoutMs, the idle limit). To wait longer, pass a larger timeoutMs, or 0 to turn this limit off; totalTimeoutMs, 45000 ms, still bounds the whole call."}
+[2026-12-17T17:03:51.469Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-17T17:04:03.558Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T17:04:03.560Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-17T17:09:03.773Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-17T17:09:39.163Z] [WARN] [OmegaDetective] Model fallback triggered | {"from":"nvidia:nvidia/nemotron-3-ultra-550b-a55b","to":"nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b","attempt":1,"reason":"The operation was aborted due to timeout: the model call received nothing for 30000 ms (timeoutMs, the idle limit). To wait longer, pass a larger timeoutMs, or 0 to turn this limit off; totalTimeoutMs, 45000 ms, still bounds the whole call."}
+[2026-12-17T17:10:13.701Z] [WARN] [OmegaDetective] Model fallback triggered | {"from":"nvidia:nvidia/nemotron-3-ultra-550b-a55b","to":"nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b","attempt":1,"reason":"The operation was aborted due to timeout: the model call received nothing for 30000 ms (timeoutMs, the idle limit). To wait longer, pass a larger timeoutMs, or 0 to turn this limit off; totalTimeoutMs, 45000 ms, still bounds the whole call."}
+[2026-12-17T17:11:00.568Z] [WARN] [OmegaDetective] Model fallback triggered | {"from":"nvidia:nvidia/nemotron-3-ultra-550b-a55b","to":"nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b","attempt":1,"reason":"The operation was aborted due to timeout: the model call received nothing for 30000 ms (timeoutMs, the idle limit). To wait longer, pass a larger timeoutMs, or 0 to turn this limit off; totalTimeoutMs, 45000 ms, still bounds the whole call."}
+[2026-12-17T17:11:14.157Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T17:11:14.159Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-17T17:16:14.390Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-17T17:16:24.045Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T17:16:24.047Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-17T17:21:24.285Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-17T17:21:56.777Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T17:21:56.779Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-17T17:26:57.056Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-17T17:27:00.419Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T17:27:00.420Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-17T17:32:00.673Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-17T17:32:09.200Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T17:32:09.202Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-17T17:37:09.472Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-17T17:37:22.255Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T17:37:22.256Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-17T17:42:22.524Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-17T17:42:32.456Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T17:42:32.459Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-17T17:47:32.892Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-17T17:47:40.047Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T17:47:40.048Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-17T17:52:40.452Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-17T17:52:48.660Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T17:52:48.661Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-17T17:57:48.877Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-17T17:57:52.136Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T17:57:52.137Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-17T18:02:52.512Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-17T18:03:03.038Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T18:03:03.039Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-17T18:08:03.262Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-17T18:08:12.898Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T18:08:12.899Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-17T18:13:13.148Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-17T18:13:18.741Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T18:13:18.743Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-17T18:18:18.988Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-17T18:18:27.120Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T18:18:27.121Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-17T18:23:27.335Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-17T18:23:34.081Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T18:23:34.082Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-17T18:28:34.286Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-17T18:28:37.588Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T18:28:37.589Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-17T18:33:37.814Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-17T18:33:45.463Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T18:33:45.465Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-17T18:38:45.844Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-17T18:38:51.266Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T18:38:51.268Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-17T18:43:51.494Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-17T18:44:00.670Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T18:44:00.672Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-17T18:49:00.892Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-17T18:49:04.852Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T18:49:04.854Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-17T18:54:05.086Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-17T18:54:14.600Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T18:54:14.601Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-17T18:59:14.842Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-17T18:59:20.728Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T18:59:20.730Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-17T19:04:20.985Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-17T19:04:30.742Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md"}
+[2026-12-17T19:04:30.744Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T10:01:55.185Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T10:06:56.467Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
