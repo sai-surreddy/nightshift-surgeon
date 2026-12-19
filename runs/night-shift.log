@@ -118,3 +118,219 @@
 [2026-12-17T19:04:30.744Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
 [2026-12-18T10:01:55.185Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
 [2026-12-18T10:06:56.467Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T16:07:20.212Z] [RECOVERY] [OmegaRuntime] Pull-the-plug recovery activated | {"shiftId":"shift-2026-12-17T16-29-06-407Z","crashRecoveries":1}
+[2026-12-18T16:07:21.288Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T16:07:41.335Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T16:07:41.336Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T16:12:52.019Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T16:12:58.814Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T16:12:58.815Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T16:17:59.216Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T16:18:09.812Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T16:18:09.813Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T16:23:10.125Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T16:23:16.282Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T16:23:16.283Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T16:28:16.575Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T16:28:28.115Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T16:28:28.116Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T16:33:28.436Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T16:33:32.778Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T16:33:32.779Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T16:38:33.157Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T16:38:42.975Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T16:38:42.977Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T16:43:43.352Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T16:43:51.438Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T16:43:51.439Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T16:48:51.758Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T16:48:58.662Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T16:48:58.664Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T16:53:59.066Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T16:54:06.592Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T16:54:06.594Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T16:59:06.979Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T16:59:09.649Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T16:59:09.650Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T17:04:09.985Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T17:04:18.976Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T17:04:18.978Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T17:09:19.365Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T17:09:26.175Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T17:09:26.176Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T17:14:26.556Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T17:14:39.314Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T17:14:39.315Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T17:19:39.618Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T17:19:48.832Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T17:19:48.833Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T17:24:49.181Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T17:24:56.636Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T17:24:56.637Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T17:29:57.020Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T17:29:59.822Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T17:29:59.823Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T17:35:00.150Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T17:35:05.679Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T17:35:05.680Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T17:40:06.092Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T17:40:09.449Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T17:40:09.450Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T17:45:09.843Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T17:45:16.534Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T17:45:16.535Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T17:50:16.867Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T17:50:28.166Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T17:50:28.167Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T17:55:28.463Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T17:55:35.820Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T17:55:35.821Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T18:00:36.128Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T18:00:45.062Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T18:00:45.063Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T18:05:45.383Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T18:05:56.113Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T18:05:56.115Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T18:10:56.411Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T18:11:08.734Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T18:11:08.736Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T18:16:09.030Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T18:16:14.758Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T18:16:14.759Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T18:21:15.092Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T18:21:22.131Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T18:21:22.132Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T18:26:22.509Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T18:26:29.463Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T18:26:29.465Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T18:31:29.778Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T18:31:32.599Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T18:31:32.600Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T18:36:32.997Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T18:36:41.706Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T18:36:41.707Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T18:41:42.128Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T18:41:48.626Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T18:41:48.627Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T18:46:48.926Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T18:46:59.123Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T18:46:59.124Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T18:51:59.470Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T18:52:07.151Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T18:52:07.152Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T18:57:07.477Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T18:57:13.686Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T18:57:13.687Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T19:02:14.029Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T19:02:24.199Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T19:02:24.200Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T19:07:24.537Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T19:07:35.375Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T19:07:35.376Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T19:12:35.776Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T19:12:45.093Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T19:12:45.094Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T19:17:45.427Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T19:17:54.227Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T19:17:54.228Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T19:22:54.587Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T19:23:03.440Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T19:23:03.441Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T19:28:03.749Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T19:28:08.854Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T19:28:08.855Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T19:33:09.242Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T19:33:13.267Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T19:33:13.268Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T19:38:13.578Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T19:38:21.429Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T19:38:21.430Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T19:43:21.747Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T19:43:29.325Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T19:43:29.326Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T19:48:29.641Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T19:48:33.454Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T19:48:33.455Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T19:53:33.761Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T19:53:42.768Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T19:53:42.769Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T19:58:43.164Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T19:58:49.482Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T19:58:49.483Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T20:03:49.855Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T20:03:54.791Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T20:03:54.792Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T20:08:55.193Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T20:09:01.936Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T20:09:01.937Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T20:14:02.337Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T20:14:06.073Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T20:14:06.074Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T20:19:06.386Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T20:19:13.106Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T20:19:13.107Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T20:24:13.425Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T20:24:19.302Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T20:24:19.304Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T20:29:19.633Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T20:29:24.968Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T20:29:24.968Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T20:34:25.369Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T20:34:31.642Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T20:34:31.644Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T20:39:31.935Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T20:39:37.867Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T20:39:37.868Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T20:44:38.215Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T20:44:44.330Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T20:44:44.331Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T20:49:44.653Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T20:49:46.524Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T20:49:46.525Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T20:54:46.918Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T20:54:52.860Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T20:54:52.862Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T20:59:53.191Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T21:00:03.397Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T21:00:03.399Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T21:05:03.789Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T21:05:07.840Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T21:05:07.841Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T21:10:08.148Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T21:10:12.051Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T21:10:12.052Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T21:15:12.340Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T21:15:13.376Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T21:15:13.377Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T21:20:13.690Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T21:20:17.318Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T21:20:17.319Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T21:25:17.640Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T21:25:27.831Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T21:25:27.832Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T21:30:28.169Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T21:30:31.632Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T21:30:31.634Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T21:35:31.971Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T21:35:38.921Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T21:35:38.922Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T21:40:39.236Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T21:40:42.395Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T21:40:42.396Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T21:45:42.797Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T21:45:52.466Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T21:45:52.467Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T21:50:52.767Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T21:50:57.574Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T21:50:57.575Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T21:55:57.985Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T21:56:02.118Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T21:56:02.119Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T22:01:02.461Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T22:01:11.618Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T22:01:11.619Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 300s until next sweep
+[2026-12-18T22:06:11.902Z] [INFO] [Scout] Sweep completed | {"probesChecked":4,"failingProbes":4,"newlyQueued":0}
+[2026-12-18T22:06:22.626Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-18T22:06:22.627Z] [INFO] [Orchestrator] Shift sweep complete; sleeping 58s until next sweep
+[2026-12-18T22:07:26.724Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}
+[2026-12-19T03:30:20.023Z] [INFO] [Briefer] Generated 06:30 AM Morning Report | {"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}

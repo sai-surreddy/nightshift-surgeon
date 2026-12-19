@@ -118,3 +118,219 @@
 {"timestamp":"2026-12-17T19:04:30.744Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
 {"timestamp":"2026-12-18T10:01:55.185Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
 {"timestamp":"2026-12-18T10:06:56.467Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T16:07:20.212Z","level":"RECOVERY","agent":"OmegaRuntime","event":"Pull-the-plug recovery activated","detail":{"shiftId":"shift-2026-12-17T16-29-06-407Z","crashRecoveries":1}}
+{"timestamp":"2026-12-18T16:07:21.288Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T16:07:41.335Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T16:07:41.336Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T16:12:52.019Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T16:12:58.814Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T16:12:58.815Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T16:17:59.216Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T16:18:09.812Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T16:18:09.813Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T16:23:10.125Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T16:23:16.282Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T16:23:16.283Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T16:28:16.575Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T16:28:28.115Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T16:28:28.116Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T16:33:28.436Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T16:33:32.778Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T16:33:32.779Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T16:38:33.157Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T16:38:42.975Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T16:38:42.977Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T16:43:43.352Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T16:43:51.438Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T16:43:51.439Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T16:48:51.758Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T16:48:58.662Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T16:48:58.664Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T16:53:59.066Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T16:54:06.592Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T16:54:06.594Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T16:59:06.979Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T16:59:09.649Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T16:59:09.650Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T17:04:09.985Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T17:04:18.976Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T17:04:18.978Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T17:09:19.365Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T17:09:26.175Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T17:09:26.176Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T17:14:26.556Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T17:14:39.314Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T17:14:39.315Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T17:19:39.618Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T17:19:48.832Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T17:19:48.833Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T17:24:49.181Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T17:24:56.636Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T17:24:56.637Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T17:29:57.020Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T17:29:59.822Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T17:29:59.823Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T17:35:00.150Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T17:35:05.679Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T17:35:05.680Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T17:40:06.092Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T17:40:09.449Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T17:40:09.450Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T17:45:09.843Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T17:45:16.534Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T17:45:16.535Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T17:50:16.867Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T17:50:28.166Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T17:50:28.167Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T17:55:28.463Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T17:55:35.820Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T17:55:35.821Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T18:00:36.128Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T18:00:45.062Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T18:00:45.063Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T18:05:45.383Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T18:05:56.113Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T18:05:56.115Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T18:10:56.411Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T18:11:08.734Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T18:11:08.736Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T18:16:09.030Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T18:16:14.758Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T18:16:14.759Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T18:21:15.092Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T18:21:22.131Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T18:21:22.132Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T18:26:22.509Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T18:26:29.463Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T18:26:29.465Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T18:31:29.778Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T18:31:32.599Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T18:31:32.600Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T18:36:32.997Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T18:36:41.706Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T18:36:41.707Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T18:41:42.128Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T18:41:48.626Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T18:41:48.627Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T18:46:48.926Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T18:46:59.123Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T18:46:59.124Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T18:51:59.470Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T18:52:07.151Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T18:52:07.152Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T18:57:07.477Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T18:57:13.686Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T18:57:13.687Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T19:02:14.029Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T19:02:24.199Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T19:02:24.200Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T19:07:24.537Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T19:07:35.375Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T19:07:35.376Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T19:12:35.776Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T19:12:45.093Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T19:12:45.094Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T19:17:45.427Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T19:17:54.227Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T19:17:54.228Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T19:22:54.587Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T19:23:03.440Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T19:23:03.441Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T19:28:03.749Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T19:28:08.854Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T19:28:08.855Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T19:33:09.242Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T19:33:13.267Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T19:33:13.268Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T19:38:13.578Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T19:38:21.429Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T19:38:21.430Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T19:43:21.747Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T19:43:29.325Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T19:43:29.326Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T19:48:29.641Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T19:48:33.454Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T19:48:33.455Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T19:53:33.761Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T19:53:42.768Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T19:53:42.769Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T19:58:43.164Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T19:58:49.482Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T19:58:49.483Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T20:03:49.855Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T20:03:54.791Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T20:03:54.792Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T20:08:55.193Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T20:09:01.936Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T20:09:01.937Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T20:14:02.337Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T20:14:06.073Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T20:14:06.074Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T20:19:06.386Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T20:19:13.106Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T20:19:13.107Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T20:24:13.425Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T20:24:19.302Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T20:24:19.304Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T20:29:19.633Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T20:29:24.968Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T20:29:24.968Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T20:34:25.369Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T20:34:31.642Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T20:34:31.644Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T20:39:31.935Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T20:39:37.867Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T20:39:37.868Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T20:44:38.215Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T20:44:44.330Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T20:44:44.331Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T20:49:44.653Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T20:49:46.524Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T20:49:46.525Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T20:54:46.918Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T20:54:52.860Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T20:54:52.862Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T20:59:53.191Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T21:00:03.397Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T21:00:03.399Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T21:05:03.789Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T21:05:07.840Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T21:05:07.841Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T21:10:08.148Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T21:10:12.051Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T21:10:12.052Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T21:15:12.340Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T21:15:13.376Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T21:15:13.377Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T21:20:13.690Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T21:20:17.318Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T21:20:17.319Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T21:25:17.640Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T21:25:27.831Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T21:25:27.832Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T21:30:28.169Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T21:30:31.632Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T21:30:31.634Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T21:35:31.971Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T21:35:38.921Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T21:35:38.922Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T21:40:39.236Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T21:40:42.395Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T21:40:42.396Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T21:45:42.797Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T21:45:52.466Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T21:45:52.467Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T21:50:52.767Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T21:50:57.574Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T21:50:57.575Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T21:55:57.985Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T21:56:02.118Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T21:56:02.119Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T22:01:02.461Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T22:01:11.618Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T22:01:11.619Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 300s until next sweep"}
+{"timestamp":"2026-12-18T22:06:11.902Z","level":"INFO","agent":"Scout","event":"Sweep completed","detail":{"probesChecked":4,"failingProbes":4,"newlyQueued":0}}
+{"timestamp":"2026-12-18T22:06:22.626Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-18T22:06:22.627Z","level":"INFO","agent":"Orchestrator","event":"Shift sweep complete; sleeping 58s until next sweep"}
+{"timestamp":"2026-12-18T22:07:26.724Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
+{"timestamp":"2026-12-19T03:30:20.023Z","level":"INFO","agent":"Briefer","event":"Generated 06:30 AM Morning Report","detail":{"htmlPath":"morning-report.html","mdPath":"morning-report.md","memoryLessons":0}}
