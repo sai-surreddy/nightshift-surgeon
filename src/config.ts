@@ -71,7 +71,7 @@ export function loadConfig(rootDir = process.cwd()): NightShiftConfig {
 
   const backupRaw =
     process.env.NIGHTSHIFT_BACKUP_MODELS ??
-    "nvidia/nemotron-3.5-super-vl-120b-a12b,qwen/qwen4-35b-a3b,poolside/laguna-xs-2.1";
+    "poolside/laguna-xs-2.1,nvidia/nemotron-3.5-super-vl-120b-a12b,qwen/qwen4-35b-a3b";
 
   const tirionCandidate = process.env.TIRION_EXE ?? DEFAULT_TIRION_EXE;
   const tirionExecutable = existsSync(tirionCandidate) ? tirionCandidate : "tirion";

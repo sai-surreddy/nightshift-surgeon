@@ -75,7 +75,7 @@ function buildSurgeryPrompt(
 
   parts.push(
     `Instructions:`,
-    `1. Inspect ${task.targetFile} and existing tests in tests/.`,
+    `1. Inspect ${task.targetFile} and existing tests in tests/. When calling read_slice, pass ONLY \`path\` (optionally with \`start_line\`/\`line_count\`) — NEVER pass \`pages\` or \`symbol\` (those are rejected on code files); you can also use \`shell\` to inspect files.`,
     `2. Add or update a unit/integration test in tests/ (or update README.md if Kind is docs) to reproduce and verify this task.`,
     `3. Apply the minimal, clean TypeScript fix in src/ so all tests pass and SonarQube rules are satisfied (no nested-quantifier ReDoS regexes, shallow nesting, no unused variables, zero hardcoded secrets).`,
     `4. Run \`node --test tests/*.test.ts\` in this workspace to confirm every test passes before finishing.`,
